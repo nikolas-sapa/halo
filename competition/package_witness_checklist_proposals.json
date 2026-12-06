@@ -1,0 +1,7 @@
+{
+  "rich_joined_emoji": "\ud83d\udc69\u200d\u2695\ufe0f",
+  "indic_joined_width": "\u0915\u094d\u200d\u0937",
+  "mac_xdg_cache_override": " /alt/cache ",
+  "markdown_code_tab": "{\n    'key': 'value',\n    'nested': {\n        'key2': 'value2',\n        'tabbed': '    value'\n    }\n}",
+  "soup_append_document": "<div>hello</div><span>world</span>"
+}

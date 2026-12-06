@@ -122,3 +122,24 @@ Across the five cases scored with the frozen composition script,
 stock passed one and the script passed none. These cases show
 recurring omissions of a trigger condition. They do not show that
 fine-tuning beats structured prompting or a stronger search baseline.
+
+## Two-step stock prompt
+
+Asking stock Ministral to emit a structured checklist before proposing
+an input raised its score from one to three out of five development
+cases. It gained the cache override and two-sibling append cases and
+retained the Devanagari pass. The Rich proposal missed the required
+four-cell starting width. The Markdown proposal contained
+no code span. The comparison uses two inference requests per case
+instead of one, with no runtime feedback between requests.
+
+```bash
+WITNESS_PROPOSALS=competition/package_witness_checklist_proposals.json \
+node competition/package_witness.cjs python3.12 "$HOME/.cache/uv/wheels-v6/pypi" --comparison
+```
+
+For live inference, replace `WITNESS_PROPOSALS` with
+`MINISTRAL_LOOPBACK_URL` and add `--checklist`. The five cases informed
+the prompt design. Freeze the checklist and single-call prompts before
+testing on new packages. Compare a tuned model against both if the
+remaining stock failures persist on fresh cases.

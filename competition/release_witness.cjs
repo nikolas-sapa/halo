@@ -47,38 +47,59 @@ function valid(job, value) {
     && value.every((n) => Number.isInteger(n) && Math.abs(n) <= 100);
 }
 
-async function propose(url, job, { checkTrigger = false } = {}) {
-  const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
-    : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
+async function requestJson(url, prompt, properties, maxTokens) {
   const response = await fetch(`${url}/v1/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json", connection: "close" },
     signal: AbortSignal.timeout(120000),
     body: JSON.stringify({
-      model: "local", temperature: 0, seed: 42, max_tokens: 150,
-      messages: [{ role: "user", content: [
-        "Propose one input to a Python API that exposes this historical behavior change.",
-        "The input must exercise the stated change, not another version difference.",
-        job.rule,
-        ...(checkTrigger ? [
-          "Before choosing the input, identify every trigger condition and build the smallest input that satisfies them together.",
-          "Check that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.",
-        ] : []),
-        `Return JSON whose only key is ${job.field}.`,
-      ].join("\n") }],
+      model: "local", temperature: 0, seed: 42, max_tokens: maxTokens,
+      messages: [{ role: "user", content: prompt.join("\n") }],
       response_format: { type: "json_object", schema: {
-        type: "object", required: [job.field], additionalProperties: false, properties: { [job.field]: fieldSpec },
+        type: "object", required: Object.keys(properties), additionalProperties: false, properties,
       } },
     }),
   });
   if (!response.ok) throw new Error(`Inference HTTP ${response.status}`);
   const body = await response.json();
   try {
-    return JSON.parse(body.choices[0].message.content)?.[job.field] ?? null;
+    return JSON.parse(body.choices[0].message.content);
   } catch (error) {
     if (error instanceof TypeError || error instanceof SyntaxError) return null;
     throw error;
   }
+}
+
+async function propose(url, job, { checkTrigger = false, checklist = false } = {}) {
+  const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
+    : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
+  const prompt = [
+    "Propose one input to a Python API that exposes this historical behavior change.",
+    "The input must exercise the stated change, not another version difference.",
+    job.rule,
+  ];
+  if (checklist) {
+    const plan = await requestJson(url, [
+      "List the input requirements that must hold simultaneously to reproduce the stated Python API behavior change.",
+      "Identify exact characters, counts, nesting and where the observation is made when relevant. Distinguish the API input from its output.",
+      job.rule,
+      "Return a JSON array of short strings under conditions. Do not emit the final input.",
+    ], { conditions: {
+      type: "array", minItems: 1, maxItems: 6, items: { type: "string", minLength: 1, maxLength: 140 },
+    } }, 240);
+    const conditions = plan?.conditions;
+    if (!Array.isArray(conditions) || conditions.length < 1 || conditions.length > 6
+      || !conditions.every((item) => typeof item === "string" && item.length > 0 && item.length <= 140)) return null;
+    prompt.push(`Candidate checklist: ${JSON.stringify(conditions)}`);
+    prompt.push("Check the checklist against the original description, then construct one literal API input.");
+  } else if (checkTrigger) {
+    prompt.push(
+      "Before choosing the input, identify every trigger condition and build the smallest input that satisfies them together.",
+      "Check that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.",
+    );
+  }
+  prompt.push(`Return JSON whose only key is ${job.field}.`);
+  return (await requestJson(url, prompt, { [job.field]: fieldSpec }, 150))?.[job.field] ?? null;
 }
 
 function matches(job, old, fixed, input) {

@@ -151,15 +151,21 @@ function evaluate(python, cache, job, version, input) {
 async function main() {
   const [, , python, cache] = process.argv;
   const checkTrigger = process.argv.includes("--check-trigger");
+  const checklist = process.argv.includes("--checklist");
+  if (checkTrigger && checklist) throw new Error("Select only one prompt mode");
   const transfer = process.argv.includes("--transfer");
   const width = process.argv.includes("--width");
   const paths = process.argv.includes("--paths");
   const documents = process.argv.includes("--documents");
-  if ([width, transfer, paths, documents].filter(Boolean).length > 1) throw new Error("Select only one case group");
-  const useSeed = transfer || width || paths || documents;
+  const comparison = process.argv.includes("--comparison");
+  if ([width, transfer, paths, documents, comparison].filter(Boolean).length > 1) {
+    throw new Error("Select only one case group");
+  }
+  const useSeed = transfer || width || paths || documents || comparison;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
-  const selected = documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
+  const selected = comparison ? [...widthCases, ...pathCases, ...documentCases]
+    : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
   if (model && saved) throw new Error("Choose live inference or saved proposals");
@@ -183,7 +189,7 @@ async function main() {
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
     const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
-    const input = model ? await propose(model, { ...job, rule }, { checkTrigger }) : proposals?.[job.id] ?? null;
+    const input = model ? await propose(model, { ...job, rule }, { checkTrigger, checklist }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
     process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(baseline),
