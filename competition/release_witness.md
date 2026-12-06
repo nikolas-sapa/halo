@@ -3,7 +3,7 @@
 Stock Ministral found two of three behavior changes between CPython
 3.12.13 and 3.13.12. It proposed one typed input per case. The replay
 ran that input in both releases and required the expected difference.
-The model supplied data, not executable code.
+The harness accepted only typed data from the model.
 
 | Change | Stock result |
 | --- | --- |
@@ -22,11 +22,10 @@ node competition/release_witness.cjs python3.12 python3.13
 
 The local model was Ministral 3 8B Q4_K_M with constrained JSON,
 temperature zero and seed 42. Omit the model URL to run only the
-controls. The prompts describe the corrected behavior, so these
-results test construction of a witness, not prediction of the fix.
+controls. The prompts disclose the corrected behavior and test whether
+the model can construct a witness.
 
-This pilot uses real release behavior rather than the deliberate
-mutations in the [Echo test](echo_witness.md). One missed case does
+The [Echo test](echo_witness.md) used deliberate mutations. One missed case does
 not justify training. A larger trial must freeze a rule-based
 baseline before sourcing additional cases and hold out entire
 packages or projects from training.
