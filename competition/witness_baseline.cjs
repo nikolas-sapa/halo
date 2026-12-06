@@ -15,4 +15,20 @@ function boundaryProbe(seed, rule) {
   return seed;
 }
 
-module.exports = { boundaryProbe };
+function compositionProbe(seed, rule) {
+  if (typeof seed !== "string") return boundaryProbe(seed, rule);
+  const tokens = seed.trim().split(/\s+/);
+  if (/\binner\b/i.test(rule) && /\bouter\b/i.test(rule)
+    && tokens.length === 3 && tokens.every((token) => /^[a-z]+$/.test(token))) {
+    const [open, observe, close] = tokens;
+    return [open, open, close, observe, close].join(" ");
+  }
+  if (/\buppercase\b/i.test(rule)) {
+    // Change an exponent marker without uppercasing unrelated input fields.
+    const scientific = seed.replace(/(\d)e(?=[+-]?\d)/g, "$1E");
+    if (scientific !== seed) return scientific;
+  }
+  return boundaryProbe(seed, rule);
+}
+
+module.exports = { boundaryProbe, compositionProbe };

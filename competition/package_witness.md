@@ -53,3 +53,12 @@ detected neither. Add `--transfer --check-trigger` to rerun the
 clarified prompt. This was a small development transfer test, not a
 sealed benchmark. A training decision needs more packages and a
 stronger baseline that can compose simple edits and action sequences.
+
+## Composition control
+
+A script that capitalizes only a numeric exponent and expands a
+balanced scope trace exposed both fixes. It generated `x = 0E1`
+and `enter enter exit check exit` from the neutral examples.
+These rules were added after seeing the cases. The two passes show
+that neither example needs a model; they do not measure generalization.
+Do not use the TOML and validator cases to justify a fine-tune.

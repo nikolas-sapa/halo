@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 const { propose, valid } = require("./release_witness.cjs");
-const { boundaryProbe } = require("./witness_baseline.cjs");
+const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
 
 const cases = [
   {
@@ -113,7 +113,9 @@ async function main() {
     const rule = transfer ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
     const input = model ? await propose(model, { ...job, rule }, { checkTrigger }) : null;
     const baseline = transfer ? boundaryProbe(job.neutral, rule) : job.baseline;
+    const composed = transfer ? compositionProbe(job.neutral, rule) : null;
     process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(baseline),
+      ...(transfer ? { composed, composition: score(composed) } : {}),
       input, model: model ? score(input) : null })}\n`);
   }
 }
