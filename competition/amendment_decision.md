@@ -1,0 +1,38 @@
+# Amendment patch pilot
+
+Given a policy table and a plain-language notice, produce only the changed
+cells. The scorer checks executable outcomes across the full range of
+request sizes. It rejects invalid keys, values, and silent changes to
+unaffected cells. It distinguishes cosmetic redundancy from a different
+policy outcome.
+
+| Local stock Ministral 3 8B Instruct method | Correct | Behavior mismatch | Invalid patch |
+| --- | ---: | ---: | ---: |
+| Direct, accepting fenced JSON | 4/8 | 4 | 0 |
+| Constrained JSON | 3/8 | 5 | 0 |
+| Worked tables then patch | 1/8 | 1 | 6 |
+| Typed operations with a deterministic executor | 3/8 | 1 | 4 |
+
+These are eight authored development cases, one 4-bit model, one deterministic
+decode. The worked and typed variants have different token budgets and output
+formats. Their scores cannot isolate the effect of reasoning or execution.
+Reversing a copy and a decrement changes the executable result, and the
+negative control rejects the reversed patch.
+
+`amendment_sft_smoke.py` emits 64 distinct messages-format rows for checking
+the SFT data path. Labels are independently calculated and checked against
+the patch executor. All teach one mechanism: copy before or after an update.
+The rows are not a training corpus and must not be used to claim transfer.
+
+Before spending credits, test notices sourced from published policy changes
+with separately verified outcomes and hold out whole policy families. Run
+a clause parser and a prompted model with constrained operations under the
+same limits. If either solves the task, keep it as a tool and do not train.
+
+The first source check transcribes ordinary-item renewal changes from
+[Tompkins County](https://www.tcpl.org/node/53792) and
+[Jacksonville](https://jaxpubliclibrary.org/library-materials-renewal-limit-update).
+It checks eight cases around the effective dates, holds, and renewal limits.
+The reference passed all eight; leaving the old cap in place passed six.
+This validates the source-to-oracle path. It is not a model score, and both
+notices use the same type of policy change.
