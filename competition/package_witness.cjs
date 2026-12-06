@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 const gateCases = require("./package_witness_gate_cases.cjs");
+const finalCases = require("./package_witness_final_cases.cjs");
 const path = require("node:path");
 const { propose, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -181,8 +182,10 @@ async function main() {
   const comparison = process.argv.includes("--comparison");
   const fresh = process.argv.includes("--fresh");
   const gateControls = process.argv.includes("--gate-controls");
+  const finalControls = process.argv.includes("--final-controls");
+  const controlsOnly = gateControls || finalControls;
   const scoreGate = process.argv.includes("--score-gate");
-  if ([width, transfer, paths, documents, comparison, fresh, gateControls, scoreGate].filter(Boolean).length > 1) {
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, scoreGate].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate;
@@ -191,7 +194,8 @@ async function main() {
   const modelName = process.env.WITNESS_MODEL;
   const rawSeed = process.env.WITNESS_SEED ?? "42";
   const vllm = process.argv.includes("--vllm");
-  const selected = gateControls || scoreGate ? gateCases : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
+  const selected = finalControls ? finalCases : gateControls || scoreGate ? gateCases
+    : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
@@ -201,7 +205,7 @@ async function main() {
   }
   const seed = Number(rawSeed);
   if (!/^\d+$/.test(rawSeed) || !Number.isSafeInteger(seed)) throw new Error("WITNESS_SEED must be a nonnegative safe integer");
-  if (gateControls && (model || saved)) throw new Error("Gate controls run before model scoring");
+  if (controlsOnly && (model || saved)) throw new Error("Controls run before model scoring");
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
   }
@@ -224,7 +228,7 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
-    if (gateControls) {
+    if (controlsOnly) {
       process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
       continue;
     }

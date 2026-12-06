@@ -59,3 +59,16 @@ request seed; with greedy decoding it is not a source of sampling
 variance. This command scores the existing screening split. Reserve
 new package families for the final comparison and keep the screening
 packages out of training.
+
+## Final split controls
+
+Two unscored cases cover `typing-extensions` sentinel representation
+and a `pytz` offset data update. Neither package is in the screening
+split. Run the controls against the pinned releases with:
+
+```bash
+node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" --final-controls
+```
+
+This mode rejects inference and saved proposals. Expand the split
+beyond two package families before freezing it for evaluation.
