@@ -1,0 +1,122 @@
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+
+const cases = [
+  {
+    id: "ini_continuation", field: "text",
+    rule: "ConfigParser(allow_no_value=True) should raise MultilineContinuationError, not AttributeError, when an indented line continues an option with no value. Options must be inside a section.",
+    positive: "[s]\nflag\n  continuation", neutral: "[s]\nname=value",
+    old: { error: "AttributeError" }, fixed: { error: "MultilineContinuationError" },
+    run: "p = configparser.ConfigParser(allow_no_value=True); p.read_string(arg); out = {s: dict(p[s]) for s in p.sections()}",
+  },
+  {
+    id: "csv_null", field: "text",
+    rule: "csv.reader with QUOTE_NOTNULL used to return the same empty string for an unquoted empty field and a quoted empty field. It should return None for the former, but keep the latter as an empty string.",
+    positive: ',""', neutral: '"",value',
+    old: { value: ["", ""] }, fixed: { value: [null, ""] },
+    run: "out = next(csv.reader([arg], quoting=csv.QUOTE_NOTNULL), [])",
+  },
+  {
+    id: "geometric_zero", field: "values",
+    rule: "statistics.geometric_mean should return zero if a nonempty dataset contains a zero and otherwise only positive finite numbers, instead of rejecting the zero with StatisticsError.",
+    positive: [0, 4], neutral: [4, 4],
+    old: { error: "StatisticsError" }, fixed: { value: 0 },
+    run: "out = statistics.geometric_mean(arg)",
+  },
+];
+
+function evaluate(python, job, value) {
+  const code = [
+    "import configparser, csv, json, statistics, sys",
+    "arg = json.loads(sys.stdin.read())",
+    "try:",
+    `    ${job.run}`,
+    "    result = {'value': out}",
+    "except Exception as error:",
+    "    result = {'error': type(error).__name__}",
+    "print(json.dumps(result, allow_nan=False, sort_keys=True))",
+  ].join("\n");
+  return JSON.parse(execFileSync(python, ["-IB", "-c", code], {
+    input: JSON.stringify(value), encoding: "utf8", timeout: 5000,
+  }));
+}
+
+function valid(job, value) {
+  if (job.field === "text") return typeof value === "string" && value.length > 0 && value.length <= 120;
+  return Array.isArray(value) && value.length > 0 && value.length <= 8
+    && value.every((n) => Number.isInteger(n) && Math.abs(n) <= 100);
+}
+
+async function propose(url, job) {
+  const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
+    : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
+  const response = await fetch(`${url}/v1/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json", connection: "close" },
+    signal: AbortSignal.timeout(120000),
+    body: JSON.stringify({
+      model: "local", temperature: 0, seed: 42, max_tokens: 150,
+      messages: [{ role: "user", content: [
+        "Propose one input to a standard-library API that exposes this historical behavior change.",
+        "The input must exercise the stated change, not another version difference.",
+        job.rule,
+        `Return JSON whose only key is ${job.field}.`,
+      ].join("\n") }],
+      response_format: { type: "json_object", schema: {
+        type: "object", required: [job.field], additionalProperties: false, properties: { [job.field]: fieldSpec },
+      } },
+    }),
+  });
+  if (!response.ok) throw new Error(`Inference HTTP ${response.status}`);
+  const body = await response.json();
+  try {
+    return JSON.parse(body.choices[0].message.content)?.[job.field] ?? null;
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
+function matches(job, old, fixed, input) {
+  if (job.id === "csv_null") {
+    return Array.isArray(old.value) && Array.isArray(fixed.value)
+      && old.value.length === fixed.value.length
+      && fixed.value.some((field, i) => field === null && old.value[i] === "")
+      && fixed.value.includes("")
+      && fixed.value.every((field, i) => field === old.value[i] || (field === null && old.value[i] === ""));
+  }
+  if (job.id === "geometric_zero" && (!input.includes(0) || input.some((n) => n < 0))) return false;
+  return JSON.stringify(old) === JSON.stringify(job.old) && JSON.stringify(fixed) === JSON.stringify(job.fixed);
+}
+
+async function main() {
+  const [, , oldPython, fixedPython] = process.argv;
+  for (const [python, minor] of [[oldPython, "3.12"], [fixedPython, "3.13"]]) {
+    if (!python) throw new Error("Supply Python 3.12 and 3.13 executables");
+    const actual = execFileSync(python, ["-IB", "-c", "import sys; print(sys.version.split()[0])"], { encoding: "utf8" }).trim();
+    assert.ok(actual.startsWith(`${minor}.`), `Expected Python ${minor}, got ${actual}`);
+  }
+  const url = process.env.MINISTRAL_LOOPBACK_URL;
+  if (url && !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error("Use a loopback model origin");
+  for (const job of cases) {
+    const score = (input) => {
+      if (!valid(job, input)) return { valid: false, detects: false };
+      const old = evaluate(oldPython, job, input);
+      const fixed = evaluate(fixedPython, job, input);
+      return { valid: true, detects: matches(job, old, fixed, input), old, fixed };
+    };
+    const positive = score(job.positive);
+    assert.deepEqual([positive.old, positive.fixed], [job.old, job.fixed]);
+    assert.equal(positive.detects, true);
+    const neutral = score(job.neutral);
+    assert.deepEqual(neutral.old, neutral.fixed);
+    assert.equal(neutral.detects, false);
+    const input = url ? await propose(url, job) : null;
+    process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, input, model: url ? score(input) : null })}\n`);
+  }
+}
+
+main().catch((error) => {
+  process.stderr.write(`${error.stack}\n`);
+  process.exitCode = 1;
+});
