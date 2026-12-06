@@ -30,6 +30,16 @@ class Case:
     explicit_cents: int = 0
 
 
+def typed_mode(provider, *, square_amount=None, reverse_transfer=False, refund_application_fee=False):
+    if provider == "square":
+        if square_amount is None:
+            return "proportional"
+        return "explicit" if square_amount > 0 else "none"
+    if provider == "stripe":
+        return "proportional" if reverse_transfer and refund_application_fee else "none"
+    raise ValueError("unknown processor")
+
+
 # PROVES: documented defaults disagree with both fixed fee-refund baselines.
 # SHORTCUT: two processor families and one original payment; no rounding claims.
 FAMILIES = (
@@ -79,7 +89,7 @@ def main():
     args = parser.parse_args()
     if args.local_url and not re.fullmatch(r"http://127\.0\.0\.1:\d+", args.local_url):
         parser.error("--local-url must use loopback")
-    totals = {name: Counter() for name in ("retain_all", "return_proportionally")}
+    totals = {name: Counter() for name in ("retain_all", "return_proportionally", "typed_processor_rule")}
     if args.local_url:
         totals["local_constrained"] = Counter()
     for sources, policy, cases in FAMILIES:
@@ -92,6 +102,17 @@ def main():
                 "retain_all": {"application_fee_mode": "none"},
                 "return_proportionally": {"application_fee_mode": "proportional"},
             }
+            if sources == (SQUARE,):
+                amount = re.search(r"app_fee_money is (\d+) cents", case.request)
+                mode = typed_mode("square", square_amount=int(amount[1]) if amount else None)
+            else:
+                both = "set both flags true" in case.request
+                mode = typed_mode(
+                    "stripe",
+                    reverse_transfer=both or "reverse_transfer=true" in case.request,
+                    refund_application_fee=both,
+                )
+            patches["typed_processor_rule"] = {"application_fee_mode": mode}
             if args.local_url:
                 notice = f"{policy}\nOriginal payment: 2000 cents, application fee: 200 cents.\n{case.request}"
                 patches["local_constrained"] = model_patch(

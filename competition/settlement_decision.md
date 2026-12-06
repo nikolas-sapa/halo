@@ -33,8 +33,9 @@ returning it proportionally each got three right. The reference passed all
 seven cases and deliberate changes to its fee modes failed all seven.
 No payment API was called.
 
-The fixed defaults are negative controls. A processor-specific rule with
-typed inputs can apply these defaults and overrides directly. This pilot
-does not show a benefit over that rule or measure transfer to a third
-processor. Park settlement fee extraction and keep Modal credits for a
-task with a stronger baseline gap.
+The fixed defaults are negative controls. A processor-specific rule got
+seven of seven when given the processor and request fields. The diagnostic
+parses those fields from its own fixed request templates; it does not
+measure general prose parsing or transfer to a third processor. Park
+settlement fee extraction and keep Modal credits for a task with a stronger
+baseline gap.
