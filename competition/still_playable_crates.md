@@ -52,6 +52,13 @@ three original runs. This tests a real mismatch between default and
 current controls. A script can resolve it when the game exposes the
 current binding, so this case does not call for training.
 
+With `MINISTRAL_LOOPBACK_URL` set, `--remap` also gives local stock
+Ministral 3 8B Q4_K_M a default-control instruction that conflicts
+with the current setting. It chose the live binding in all three
+cases, and each choice finished the original run in Chromium. These
+cases vary the key on the same board. Both the script and model solved
+them, so keep this check as a regression test.
+
 ## Next game
 
 Neon Lander uses held keys, timed thrust, fuel and velocity. The game

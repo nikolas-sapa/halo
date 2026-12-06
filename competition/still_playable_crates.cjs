@@ -35,7 +35,7 @@ async function playMoves(page, moves, sequence) {
   }
 }
 
-async function replay(browser, url, mode, level = 0, remap = null) {
+async function replay(browser, url, mode, level = 0, remap = null, chooseKey = null) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -104,8 +104,9 @@ async function replay(browser, url, mode, level = 0, remap = null) {
       });
       const boundKey = /^Controls: Right = ([A-Z])$/.exec(status)?.[1].toLowerCase();
       assert.equal(boundKey, remap.key);
-      const key = mode === "live_binding" ? boundKey : "ArrowRight";
-      for (let index = 0; index < 2; index++) await tap(page, key);
+      const evidence = { manual: "Use ArrowRight to move right.", live: status };
+      const key = chooseKey ? await chooseKey(evidence) : mode === "live_binding" ? boundKey : "ArrowRight";
+      for (let index = 0; index < 2 && key; index++) await tap(page, key);
       if (mode === "live_binding") await waitMoves(page, 3);
     } else if (mode === "planner") {
       await playMoves(page, before.moves, await solveCurrent(page));
@@ -123,6 +124,35 @@ async function replay(browser, url, mode, level = 0, remap = null) {
   }
 }
 
+async function modelKey(url, evidence) {
+  const allowed = ["ArrowRight", "j", "k", "l"];
+  const response = await fetch(`${url}/v1/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    signal: AbortSignal.timeout(120000),
+    body: JSON.stringify({
+      model: "local", temperature: 0, seed: 42, max_tokens: 60,
+      messages: [
+        { role: "system", content: "Choose one keyboard key to move right in the resumed game." },
+        { role: "user", content: JSON.stringify(evidence) },
+      ],
+      response_format: { type: "json_object", schema: {
+        type: "object", required: ["key"], additionalProperties: false,
+        properties: { key: { type: "string", enum: allowed } },
+      } },
+    }),
+  });
+  if (!response.ok) throw new Error(`Local inference returned HTTP ${response.status}`);
+  const body = await response.json();
+  try {
+    const key = JSON.parse(body.choices[0].message.content).key;
+    return allowed.includes(key) ? key : null;
+  } catch (error) {
+    if (error instanceof SyntaxError || error instanceof TypeError) return null;
+    throw error;
+  }
+}
+
 async function main() {
   const packagePath = process.env.PLAYWRIGHT_PACKAGE;
   if (!packagePath || !path.isAbsolute(packagePath)) throw new Error("Set PLAYWRIGHT_PACKAGE to an absolute path");
@@ -134,6 +164,10 @@ async function main() {
   const browser = await chromium.launch();
   try {
     if (process.argv.includes("--remap")) {
+      const modelUrl = process.env.MINISTRAL_LOOPBACK_URL;
+      if (modelUrl && !/^http:\/\/127\.0\.0\.1:\d+$/.test(modelUrl)) {
+        throw new Error("MINISTRAL_LOOPBACK_URL must use loopback");
+      }
       for (const [key, code] of [["j", 74], ["k", 75], ["l", 76]]) {
         const remap = { key, code };
         const stale = await replay(browser, url, "stale_binding", 0, remap);
@@ -141,7 +175,12 @@ async function main() {
         assert.equal(stale.after.moves, 1);
         assert.equal(stale.continued, false);
         assert.equal(live.continued, true);
-        process.stdout.write(`${JSON.stringify({ key, stale, live })}\n`);
+        let chosen;
+        const model = modelUrl ? await replay(browser, url, "model_binding", 0, remap, async (evidence) => {
+          chosen = await modelKey(modelUrl, evidence);
+          return chosen;
+        }) : null;
+        process.stdout.write(`${JSON.stringify({ key, stale, live, chosen, model })}\n`);
       }
       return;
     }
