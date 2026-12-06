@@ -17,3 +17,24 @@ reopen this one, collect fee specifications from different processors,
 derive receipts independently, and freeze the rules and prompts before
 scoring unseen processors. Six authored cases are too few for a training
 decision.
+
+## Application fee refunds
+
+`settlement_refund_transfer.py` checks seven scenarios against published
+Square and Stripe rules. Square contributes a proportional application fee
+by default and allows an explicit override, including zero. Stripe
+destination charges retain the application fee by default and can return
+it with both refund flags set. The check concerns the application fee,
+not the processor's own fee.
+
+Local Ministral with constrained JSON got six of seven right. It missed
+Square's explicit zero override. Always retaining the fee and always
+returning it proportionally each got three right. The reference passed all
+seven cases and deliberate changes to its fee modes failed all seven.
+No payment API was called.
+
+The fixed defaults are negative controls. A processor-specific rule with
+typed inputs can apply these defaults and overrides directly. This pilot
+does not show a benefit over that rule or measure transfer to a third
+processor. Park settlement fee extraction and keep Modal credits for a
+task with a stronger baseline gap.
