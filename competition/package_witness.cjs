@@ -241,6 +241,7 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
+    if (finalControls) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     if (controlsOnly) {
       process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
       continue;

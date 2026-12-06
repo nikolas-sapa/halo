@@ -62,14 +62,16 @@ packages out of training.
 
 ## Final split controls
 
-Eight unscored cases span five packages outside the screening split.
+Ten unscored cases span seven packages outside the screening split.
 The `typing-extensions` cases cover sentinel representation and
 identity after a pickle round trip. `importlib-resources` covers the
 removal of a deprecated keyword. The time cases cover a `pytz` offset
 update and two `python-dateutil` parsing changes. The NumPy cases
 check the container returned by sparse `meshgrid` and a median
-reduction that keeps an empty axis. Run the controls against the
-cached versions with:
+reduction that keeps an empty axis. `typing-inspection` tests nested
+type aliases, and `filelock` tests registering the same receiver
+and bound method twice without acquiring a lock. Run the controls
+against the cached versions with:
 
 ```bash
 node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" --final-controls
@@ -82,7 +84,14 @@ the tag for 2.4.6 first and the tag for 2.5.5 second. Separate them
 with one comma. The runner checks that NumPy imports from the selected
 directory before it scores behavior.
 
-The override reproduced all eight receipts on macOS. Linux wheels
-were not available locally, so rerun these controls on the worker
-and require a zero exit status before enabling final scoring. Expand
-the split with unrelated behaviors before freezing it.
+All ten control pairs pass on macOS. Linux wheels were not available
+locally, so require a zero exit status on the worker before enabling
+final scoring.
+
+Freeze these cases and their expected outcomes before either BF16
+arm runs. Score the one preregistered 16-step checkpoint and the base
+with the same single-call trigger prompt. Report every paired result.
+For this pilot to advance, the adapter must solve at least two more
+cases than the base, with gains in at least two packages. This is a
+project decision rule for a small split, not a significance claim or
+a contest requirement. Do not tune the adapter or prompt on this split.
