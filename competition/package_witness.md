@@ -158,3 +158,21 @@ Run `--fresh` with either `--check-trigger` or `--checklist` to repeat
 the comparison. The checklist gain on the development set did not
 repeat here. Test whether an explicit API input shape and a small
 worked example eliminate the code-versus-data mistake before training.
+
+## Literal input prompt
+
+Adding `--literal` to `--check-trigger` tells the model that the JSON
+value is passed unchanged and gives an unrelated INI example. Stock
+reproduced both fresh cases, up from one: it returned `*.txt` for
+`pathspec` and retained the dotenv pass. On the five earlier cases it
+still passed only the Devanagari case. The two-call checklist remains
+the strongest measured prompt on those five, at three passes.
+
+The literal prompt repairs the observed code-versus-data error on
+`pathspec`. It does not repair omitted whitespace, nesting or width
+conditions across the pilot. These are development results because
+the prompt was written after seeing the pattern error.
+
+Replay with `WITNESS_PROPOSALS` set to
+`competition/package_witness_literal_fresh.json` and `--fresh`, or to
+`competition/package_witness_literal_comparison.json` and `--comparison`.

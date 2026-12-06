@@ -70,7 +70,7 @@ async function requestJson(url, prompt, properties, maxTokens) {
   }
 }
 
-async function propose(url, job, { checkTrigger = false, checklist = false } = {}) {
+async function propose(url, job, { checkTrigger = false, checklist = false, literal = false } = {}) {
   const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
     : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
   const prompt = [
@@ -78,6 +78,11 @@ async function propose(url, job, { checkTrigger = false, checklist = false } = {
     "The input must exercise the stated change, not another version difference.",
     job.rule,
   ];
+  if (literal) prompt.push(
+    "The harness extracts your JSON value and passes it unchanged as API data. It never evaluates source code.",
+    'Example: if a harness calls a parser on your text and needs an INI header, return {"text":"[sample]"}; do not return {"text":"parse(\'[sample]\')"} or explain the parser.',
+    "Copy necessary delimiters and whitespace into the value. Return the raw input, not an API call, predicted output, or instruction.",
+  );
   if (checklist) {
     const plan = await requestJson(url, [
       "List the input requirements that must hold simultaneously to reproduce the stated Python API behavior change.",

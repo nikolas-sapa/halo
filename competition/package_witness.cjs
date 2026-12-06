@@ -171,6 +171,7 @@ async function main() {
   const [, , python, cache] = process.argv;
   const checkTrigger = process.argv.includes("--check-trigger");
   const checklist = process.argv.includes("--checklist");
+  const literal = process.argv.includes("--literal");
   if (checkTrigger && checklist) throw new Error("Select only one prompt mode");
   const transfer = process.argv.includes("--transfer");
   const width = process.argv.includes("--width");
@@ -209,7 +210,7 @@ async function main() {
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
     const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
-    const input = model ? await propose(model, { ...job, rule }, { checkTrigger, checklist }) : proposals?.[job.id] ?? null;
+    const input = model ? await propose(model, { ...job, rule }, { checkTrigger, checklist, literal }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
     process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(baseline),
