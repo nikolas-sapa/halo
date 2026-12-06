@@ -53,3 +53,18 @@ the existing path for other models and layouts. Before any change, obtain
 specific approval and check against the existing EP, pipeline, and
 FSDP2 checkpoint tests. An in-image change with no new dependency should
 not need a lockfile update or image rebuild.
+
+## Stock result
+
+Stock GPT-OSS 20B loaded in 3.879 seconds on one Modal H100 80 GB HBM3
+using the Hopper 1.3.0 image. This was one run with uncontrolled page
+cache. Peak process RSS was 18.62 GiB, and peak PyTorch CUDA allocation was
+42.75 GiB. The probe hashed 411 state entries and checked that the fixed
+forward pass returned finite logits. The timer excludes model staging,
+image startup, the forward pass, and hashing.
+
+The absolute load time on this configuration is small. The run did not
+isolate decode time, so there is no measured basis for a loader patch or a
+track switch. Stop after this baseline. The Modal app stopped with zero
+active tasks, and the workspace billing summary showed $0.00 billed at
+the post-run check.
