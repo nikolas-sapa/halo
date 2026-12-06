@@ -192,10 +192,12 @@ async function main() {
   const finalControls = process.argv.includes("--final-controls");
   const controlsOnly = gateControls || finalControls;
   const scoreGate = process.argv.includes("--score-gate");
-  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, scoreGate].filter(Boolean).length > 1) {
+  const scoreFinal = process.argv.includes("--score-final");
+  const finalSplit = finalControls || scoreFinal;
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, scoreGate, scoreFinal].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
-  const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate;
+  const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreFinal;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
   const modelName = process.env.WITNESS_MODEL;
@@ -206,7 +208,7 @@ async function main() {
   if (numpyTags && (numpyTags.length !== 2 || numpyTags.some((tag) => !/^[a-z0-9_.]+-[a-z0-9_.]+-[a-z0-9_.]+$/.test(tag)))) {
     throw new Error("WITNESS_NUMPY_WHEEL_TAGS requires two comma-separated wheel tags in old,fixed order");
   }
-  const selected = finalControls ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
+  const selected = finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
@@ -219,6 +221,9 @@ async function main() {
   const seed = Number(rawSeed);
   if (!/^\d+$/.test(rawSeed) || !Number.isSafeInteger(seed)) throw new Error("WITNESS_SEED must be a nonnegative safe integer");
   if (controlsOnly && (model || saved)) throw new Error("Controls run before model scoring");
+  if (scoreFinal && !(saved || (vllm && checkTrigger && !literal))) {
+    throw new Error("Final scoring requires saved proposals or vLLM with the frozen trigger prompt");
+  }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
   }
@@ -241,7 +246,7 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
-    if (finalControls) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
+    if (finalSplit) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     if (controlsOnly) {
       process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
       continue;
@@ -252,7 +257,8 @@ async function main() {
     }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
-    process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(baseline),
+    process.stdout.write(`${JSON.stringify({ id: job.id, ...(scoreFinal ? { package: job.pkg } : {}),
+      positive, neutral, baseline: score(baseline),
       ...(useSeed ? { composed, composition: score(composed) } : {}),
       input, model: model || proposals ? score(input) : null })}\n`);
   }

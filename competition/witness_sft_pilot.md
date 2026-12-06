@@ -88,9 +88,11 @@ All ten control pairs pass on macOS. Linux wheels were not available
 locally, so require a zero exit status on the worker before enabling
 final scoring.
 
-Freeze these cases and their expected outcomes before either BF16
-arm runs. Score the one preregistered 16-step checkpoint and the base
-with the same single-call trigger prompt. Report every paired result.
+The cases and expected outcomes were frozen at `26e7b7e5` before
+either BF16 arm ran. Add `--final` to the paired command to score
+the preregistered 16-step checkpoint and base with the same
+single-call trigger prompt. The command checks all controls before
+requesting inference and reports every paired result.
 For this pilot to advance, the adapter must solve at least two more
 cases than the base, with gains in at least two packages. This is a
 project decision rule for a small split, not a significance claim or
