@@ -62,13 +62,15 @@ packages out of training.
 
 ## Final split controls
 
-Two unscored cases cover `typing-extensions` sentinel representation
-and a `pytz` offset data update. Neither package is in the screening
-split. Run the controls against the pinned releases with:
+Four unscored cases span three packages outside the screening split.
+They cover sentinel representation in `typing-extensions`, a `pytz`
+offset update, and two `python-dateutil` parsing changes. The date
+parser controls test a signed month and a sign embedded in offset
+minutes. Run the controls against the cached versions with:
 
 ```bash
 node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" --final-controls
 ```
 
 This mode rejects inference and saved proposals. Expand the split
-beyond two package families before freezing it for evaluation.
+with unrelated package behaviors before freezing it for evaluation.

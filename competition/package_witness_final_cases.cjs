@@ -15,4 +15,26 @@ module.exports = [
     old: { value: 60 }, fixed: { value: 0 },
     matches: (old, fixed, input) => /^2026-09-2[1-4]$/.test(input) && old.value === 60 && fixed.value === 0,
   },
+  {
+    id: "iso_signed_month", pkg: "python-dateutil", versions: ["2.9.0.post0", "4.0.0"], field: "text",
+    wheelTags: ["py2.py3-none-any", "py3-none-any"],
+    deps: ["six/1.17.0-py2.py3-none-any"],
+    rule: "Return one ISO date string. Use a plus sign and one digit for the month instead of a two-digit month. Show how the old parser accepted this spelling for January 2, 2024, while the new parser rejects it.",
+    code: "from dateutil.parser import isoparse; out = isoparse(arg).isoformat()",
+    positive: "2024-+1-02", neutral: "2024-01-02",
+    old: { value: "2024-01-02T00:00:00" }, fixed: { error: "ValueError" },
+    matches: (old, fixed, input) => input === "2024-+1-02"
+      && old.value === "2024-01-02T00:00:00" && fixed.error === "ValueError",
+  },
+  {
+    id: "iso_signed_offset_minutes", pkg: "python-dateutil", versions: ["2.9.0.post0", "4.0.0"], field: "text",
+    wheelTags: ["py2.py3-none-any", "py3-none-any"],
+    deps: ["six/1.17.0-py2.py3-none-any"],
+    rule: "Return one ISO timestamp for noon on January 2, 2024. Use a positive one-hour offset, followed immediately by negative two minutes with no colon. The old parser effectively subtracted those minutes. The new parser rejects a sign embedded in the minute field.",
+    code: "from dateutil.parser import isoparse; out = isoparse(arg).isoformat()",
+    positive: "2024-01-02T12:00+01-2", neutral: "2024-01-02T12:00+01:02",
+    old: { value: "2024-01-02T12:00:00+00:58" }, fixed: { error: "ValueError" },
+    matches: (old, fixed, input) => /\+01-2$/.test(input)
+      && old.value === "2024-01-02T12:00:00+00:58" && fixed.error === "ValueError",
+  },
 ];
