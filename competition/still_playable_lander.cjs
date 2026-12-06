@@ -4,6 +4,11 @@ const path = require("node:path");
 const frameMs = 1000 / 60;
 const maxBurn = 60;
 const coastLimit = 180;
+const checkpoints = [
+  { name: "short_fast", remaining: 24, descentSpeed: 65 },
+  { name: "middle", remaining: 42, descentSpeed: 55 },
+  { name: "long_fast", remaining: 72, descentSpeed: 75 },
+];
 
 function snapshot() {
   const scene = window.game.scene.getScene("Game");
@@ -14,10 +19,11 @@ function snapshot() {
     landings: scene.landings,
     fuel: scene.fuel,
     lander: scene.lander,
+    remaining: scene.stageData.pad.y - scene.lander.y - 12,
   };
 }
 
-async function prepare(browser, url) {
+async function prepare(browser, url, checkpoint = checkpoints[1]) {
   const page = await browser.newPage();
   try {
     const origin = new URL(url).origin;
@@ -25,23 +31,23 @@ async function prepare(browser, url) {
       new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
     ));
     await page.goto(url, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.game?.scene.isActive("Menu"));
+    await page.waitForFunction(() => window.game?.scene?.isActive("Menu"));
     await page.keyboard.press("Enter", { delay: 80 });
     await page.waitForFunction(() => window.game.scene.isActive("Game")
       && window.game.scene.getScene("Game").pause);
-    const telemetry = await page.evaluate(() => {
+    const telemetry = await page.evaluate(({ remaining, descentSpeed }) => {
       const game = window.game;
       const scene = game.scene.getScene("Game");
       game.loop.stop();
       window.replayTime = performance.now();
       const { pad, gravity, wind } = scene.stageData;
       // Keep the upstream scene and physics; fix only the midflight checkpoint.
-      scene.lander = { x: (pad.x1 + pad.x2) / 2, y: pad.y - 54, vx: 0, vy: 55, angle: 0 };
+      scene.lander = { x: (pad.x1 + pad.x2) / 2, y: pad.y - remaining - 12, vx: 0, vy: descentSpeed, angle: 0 };
       const event = new Event("gamepaddisconnected");
       Object.defineProperty(event, "gamepad", { value: { index: 0, connected: false } });
       window.dispatchEvent(event);
-      return { gravity, wind, remaining: 42, descentSpeed: scene.lander.vy };
-    });
+      return { gravity, wind, remaining, descentSpeed };
+    }, checkpoint);
     assert.equal((await page.evaluate(snapshot)).paused, true);
     return { page, telemetry };
   } catch (error) {
@@ -62,8 +68,8 @@ async function advance(page, frames) {
   }, { count: frames, delta: frameMs });
 }
 
-async function replay(browser, url, burnFrames) {
-  const { page, telemetry } = await prepare(browser, url);
+async function replay(browser, url, burnFrames, checkpoint) {
+  const { page, telemetry } = await prepare(browser, url, checkpoint);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   try {
@@ -76,17 +82,33 @@ async function replay(browser, url, burnFrames) {
     const resumed = await page.evaluate(snapshot);
     assert.equal(resumed.paused, false);
     assert.deepEqual(resumed.lander, before.lander);
-    if (burnFrames > 0) {
-      await page.keyboard.down("Space");
-      await advance(page, burnFrames);
-      await page.keyboard.up("Space");
+    let commandedBurn = 0;
+    if (burnFrames === "feedback") {
+      for (let frame = 0; frame < coastLimit; frame += 6) {
+        const observation = await page.evaluate(snapshot);
+        if (observation.state !== "flying") break;
+        const burn = observation.lander.vy > 34 && commandedBurn < maxBurn;
+        if (burn) {
+          await page.keyboard.down("Space");
+          commandedBurn += 6;
+        }
+        await advance(page, 6);
+        if (burn) await page.keyboard.up("Space");
+      }
+    } else {
+      if (burnFrames > 0) {
+        await page.keyboard.down("Space");
+        await advance(page, burnFrames);
+        await page.keyboard.up("Space");
+        commandedBurn = burnFrames;
+      }
+      await advance(page, coastLimit - burnFrames);
     }
-    await advance(page, coastLimit);
     const after = await page.evaluate(snapshot);
     assert.deepEqual(errors, []);
     return {
       telemetry,
-      burnFrames,
+      burnFrames: commandedBurn,
       outcome: after.state,
       continued: after.landings === before.landings + 1 && after.lives === before.lives,
     };
@@ -104,7 +126,7 @@ async function plan(browser, url) {
       const feasible = [];
       for (let burn = 0; burn <= burnLimit; burn++) {
         let state = { lander, fuel };
-        for (let frame = 0; frame < burn + coastFrames; frame++) {
+        for (let frame = 0; frame < coastFrames; frame++) {
           state = stepLander(state.lander, { turn: 0, thrust: frame < burn }, stageData, state.fuel, delta);
           const outcome = touchdown(state.lander, stageData.ground, stageData.pad);
           if (outcome.kind === "landed") feasible.push(burn);
@@ -129,6 +151,19 @@ async function main() {
   const { chromium } = require(pkg);
   const browser = await chromium.launch();
   try {
+    if (process.argv.includes("--feedback")) {
+      for (const checkpoint of checkpoints) {
+        const feedback = await replay(browser, url, "feedback", checkpoint);
+        const fixed = await replay(browser, url, 30, checkpoint);
+        const noThrust = await replay(browser, url, 0, checkpoint);
+        assert.deepEqual(await replay(browser, url, "feedback", checkpoint), feedback);
+        assert.equal(feedback.continued, true);
+        assert.equal(noThrust.outcome, "crashed");
+        assert.equal(noThrust.continued, false);
+        process.stdout.write(`${JSON.stringify({ checkpoint: checkpoint.name, feedback, fixed, noThrust })}\n`);
+      }
+      return;
+    }
     const planned = await plan(browser, url);
     const reference = await replay(browser, url, planned);
     const noThrust = await replay(browser, url, 0);

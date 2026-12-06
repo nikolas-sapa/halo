@@ -30,4 +30,19 @@ full terrain and is an oracle for this action space. This one checkpoint
 has no wind or lateral motion. Stock passed and the oracle found a legal
 solution, so do not train on this Lander setup.
 
+## Feedback baseline
+
+The `--feedback` run landed on all three authored midflight checkpoints.
+Every six frames, the controller reads vertical speed and holds thrust
+for the next interval if descent exceeds 34 pixels per second. It can
+use at most 60 thrust frames within a 180-frame replay.
+
+Reusing the stock model's 30-frame hold from the first checkpoint as a
+fixed baseline landed twice. It crashed from the 72-pixel checkpoint
+with a descent speed of 75 pixels per second. Coasting crashed in all
+three cases, and the feedback result reproduced on fresh pages. The
+fixed hold is not a new model evaluation. This test shows that feedback
+helps, and also that a small controller is enough for upright landings.
+Keep it as a regression test and park vertical flight as a training task.
+
 [arcade]: https://github.com/TMHSDigital/GH-Arcade/tree/ef5c1bf377b7f4392a6d44e0c3350238815b27b0
