@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
+const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { propose, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -69,8 +70,31 @@ const transferCases = [
   },
 ];
 
+const widthCases = [
+  {
+    id: "rich_joined_emoji", pkg: "rich", versions: ["14.1.0", "15.0.0"], field: "text",
+    rule: "Return one literal emoji grapheme, not its name or Unicode escape notation. Rich used to count the two pictographs of a profession emoji joined by a zero-width joiner as four cells. It now counts the whole grapheme as two cells.",
+    code: 'from rich.cells import cell_len; out = cell_len(arg)',
+    positive: "\u{1f469}\u200d\u{1f4bb}", neutral: "\u{1f469}",
+    old: { value: 4 }, fixed: { value: 2 },
+    matches: (old, fixed, input) => /^\p{Extended_Pictographic}\u200d\p{Extended_Pictographic}$/u.test(input)
+      && old.value === 4 && fixed.value === 2,
+  },
+  {
+    id: "indic_joined_width", pkg: "wcwidth", versions: ["0.2.13", "0.8.2"], field: "text",
+    wheelTags: ["py2.py3-none-any", "py3-none-any"],
+    rule: "Return a literal Devanagari conjunct containing two consonants. The sequence is a consonant, virama, zero-width joiner, then another consonant. In the older version wcswidth undercounted this sequence as one cell because it skipped the consonant after the joiner. The newer version counts two.",
+    code: 'from wcwidth import wcswidth; out = wcswidth(arg)',
+    positive: "\u0915\u094d\u200d\u0937", neutral: "\u0915",
+    old: { value: 1 }, fixed: { value: 2 },
+    matches: (old, fixed, input) => /^[\u0915-\u0939]\u094d\u200d[\u0915-\u0939]$/.test(input)
+      && old.value === 1 && fixed.value === 2,
+  },
+];
+
 function evaluate(python, cache, job, version, input) {
-  const wheel = path.join(cache, job.pkg, `${version}-py3-none-any`);
+  const tag = job.wheelTags?.[job.versions.indexOf(version)] ?? "py3-none-any";
+  const wheel = path.join(cache, job.pkg, `${version}-${tag}`);
   const code = [
     "import importlib.metadata, json, sys",
     "wheel, package, version = sys.argv[1:]",
@@ -93,10 +117,21 @@ async function main() {
   const [, , python, cache] = process.argv;
   const checkTrigger = process.argv.includes("--check-trigger");
   const transfer = process.argv.includes("--transfer");
+  const width = process.argv.includes("--width");
+  if (width && transfer) throw new Error("Select only one case group");
+  const useSeed = transfer || width;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
+  const saved = process.env.WITNESS_PROPOSALS;
+  const selected = width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
-  for (const job of transfer ? transferCases : cases) {
+  if (model && saved) throw new Error("Choose live inference or saved proposals");
+  const proposals = saved ? JSON.parse(readFileSync(saved, "utf8")) : null;
+  if (saved && (!proposals || typeof proposals !== "object" || Array.isArray(proposals)
+    || Object.keys(proposals).length !== selected.length || selected.some(({ id }) => !Object.hasOwn(proposals, id)))) {
+    throw new Error("Supply exactly one saved proposal per selected case");
+  }
+  for (const job of selected) {
     const score = (input) => {
       if (!valid(job, input)) return { detects: false, valid: false };
       const [old, fixed] = job.versions.map((version) => evaluate(python, cache, job, version, input));
@@ -110,13 +145,13 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
-    const rule = transfer ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
-    const input = model ? await propose(model, { ...job, rule }, { checkTrigger }) : null;
-    const baseline = transfer ? boundaryProbe(job.neutral, rule) : job.baseline;
-    const composed = transfer ? compositionProbe(job.neutral, rule) : null;
+    const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
+    const input = model ? await propose(model, { ...job, rule }, { checkTrigger }) : proposals?.[job.id] ?? null;
+    const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
+    const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
     process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(baseline),
-      ...(transfer ? { composed, composition: score(composed) } : {}),
-      input, model: model ? score(input) : null })}\n`);
+      ...(useSeed ? { composed, composition: score(composed) } : {}),
+      input, model: model || proposals ? score(input) : null })}\n`);
   }
 }
 

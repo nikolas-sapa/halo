@@ -62,3 +62,24 @@ and `enter enter exit check exit` from the neutral examples.
 These rules were added after seeing the cases. The two passes show
 that neither example needs a model; they do not measure generalization.
 Do not use the TOML and validator cases to justify a fine-tune.
+
+## Terminal width fixes
+
+The frozen composition script detected neither of two changes on
+fresh packages. Stock Ministral detected one. Its Devanagari conjunct
+measured one cell in `wcwidth` 0.2.13 and two in 0.8.2. For Rich, it
+returned a four-person family grapheme. That showed a real width
+change from eight cells to two, but missed the requested two-pictograph
+case, which went from four cells in 14.1.0 to two in 15.0.0.
+
+Both positive controls passed. Each neutral single character had the
+same width in both releases. Replay the original model inputs without
+inference with:
+
+```bash
+WITNESS_PROPOSALS=competition/package_witness_width_proposals.json \
+node competition/package_witness.cjs python3.12 "$HOME/.cache/uv/wheels-v6/pypi" --width
+```
+
+One pass on two related behaviors cannot establish an advantage
+across domains or justify training.
