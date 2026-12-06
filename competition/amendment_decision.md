@@ -58,3 +58,19 @@ not justify training for date extraction, patch cleanup, or familiar
 lending notices. The next diagnostic should freeze the baseline before
 testing a different kind of policy, such as a fare transition with
 purchase-date grandfathering, an expiry date, and pass-specific exceptions.
+
+## Transit cutovers
+
+`amendment_cutover.py` projects the linked ATM and CCRTA notices into two
+patches, then checks purchase and ride dates, pass exceptions, and transfer
+terms across sales channels. The reference passed all 16 probes. Removing
+pass exceptions or treating every transfer as free failed
+four probes in total. The mutations are controls built from the reference,
+not an independent scripted extractor.
+
+Stock Ministral 3 8B Q4_K_M on the Mac passed all eight ATM probes and
+returned an invalid CCRTA patch. Constraining JSON field names and types
+raised the same model to 16/16, with no expected field values in the schema.
+The 16 probes check only two source notices and do not measure generalization.
+Do not train on this evidence: the stronger prompted baseline already
+solves both scoped projections.
