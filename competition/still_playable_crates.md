@@ -34,10 +34,14 @@ server, and writes Chromium receipts for Crates and Lander to stdout.
 It does not run inference.
 
 The first level is a scripted control. It takes two Right taps after
-the interruption. The upstream solver also handles harder boards given
-the board state, so a model score on these puzzles alone would not
-justify training. Use a different game mechanic to test whether prose
-instructions and observable state leave a gap for the model.
+the interruption. Add `--planner` to the direct Crates command to test
+levels 2 through 6. The harness takes two moves from the upstream
+solution, interrupts play, then plans again from the live board after
+Resume. All five completed in the original run, in 7, 7, 10, 14 and
+14 total moves. These are checkpoints created from solvable prefixes.
+They do not measure recovery from arbitrary player mistakes. The
+planner reads the board state, so this experiment tests the keyboard
+handoff and does not establish a model training gap.
 
 ## Next game
 

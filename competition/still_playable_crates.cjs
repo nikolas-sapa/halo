@@ -1,6 +1,8 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
+const arrows = { right: "ArrowRight", left: "ArrowLeft", up: "ArrowUp", down: "ArrowDown" };
+
 const snapshot = () => {
   const s = window.game.scene.getScene("Game");
   return { paused: s.pause.isPaused, moves: s.puzzle.moves, solved: s.puzzle.solved, state: s.puzzle.state };
@@ -15,7 +17,25 @@ async function waitMoves(page, moves) {
   await page.waitForFunction((n) => window.game.scene.getScene("Game").puzzle.moves === n, moves);
 }
 
-async function replay(browser, url, mode) {
+async function solveCurrent(page) {
+  return page.evaluate(async () => {
+    const { solve } = await import("/GH-Arcade/games/crates/solver.ts");
+    const { puzzle } = window.game.scene.getScene("Game");
+    const solution = solve(puzzle.level, 100000, puzzle.state);
+    if (!solution) throw new Error("No solution within the planner budget");
+    return solution.path;
+  });
+}
+
+async function playMoves(page, moves, sequence) {
+  for (const direction of sequence) {
+    if (!Object.hasOwn(arrows, direction)) throw new Error(`Unknown direction ${direction}`);
+    await tap(page, arrows[direction]);
+    await waitMoves(page, ++moves);
+  }
+}
+
+async function replay(browser, url, mode, level = 0) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -25,17 +45,22 @@ async function replay(browser, url, mode) {
       return target.origin === new URL(url).origin ? route.continue() : route.abort();
     });
     await page.goto(url, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.game?.scene.isActive("Menu"));
+    await page.waitForFunction(() => window.game?.scene?.isActive("Menu"));
     await tap(page, "Enter");
     await page.waitForFunction(() => window.game.scene.isActive("Select"));
+    for (let index = 1; index <= level; index++) {
+      await tap(page, "ArrowRight");
+      await page.waitForFunction((i) => window.game.scene.getScene("Select").selected === i, index);
+    }
     await tap(page, "Enter");
     await page.waitForFunction(() => {
       const s = window.game.scene.getScene("Game");
       return s?.puzzle && s.time.now >= s.readyAt;
     });
-    await tap(page, "ArrowRight");
-    await waitMoves(page, 1);
+    const prefix = mode === "planner" ? (await solveCurrent(page)).slice(0, 2) : ["right"];
+    await playMoves(page, 0, prefix);
     const before = await page.evaluate(snapshot);
+    assert.equal(before.solved, false);
     await page.evaluate(() => {
       const event = new Event("gamepaddisconnected");
       Object.defineProperty(event, "gamepad", { value: { index: 0, connected: false } });
@@ -60,7 +85,9 @@ async function replay(browser, url, mode) {
       await waitMoves(page, 0);
       restartObserved = true;
     }
-    if (mode !== "menu_only") {
+    if (mode === "planner") {
+      await playMoves(page, before.moves, await solveCurrent(page));
+    } else if (mode !== "menu_only") {
       for (let moves = restartObserved ? 0 : 1; moves < 3; moves++) {
         await tap(page, "ArrowRight");
         await waitMoves(page, moves + 1);
@@ -84,6 +111,14 @@ async function main() {
   const { chromium } = require(packagePath);
   const browser = await chromium.launch();
   try {
+    if (process.argv.includes("--planner")) {
+      for (const level of [1, 2, 3, 4, 5]) {
+        const result = await replay(browser, url, "planner", level);
+        assert.equal(result.continued, true);
+        process.stdout.write(`${JSON.stringify({ level: level + 1, ...result })}\n`);
+      }
+      return;
+    }
     for (const [mode, solved, continued] of [
       ["keyboard", true, true], ["menu_only", false, false], ["restart", true, false],
     ]) {
