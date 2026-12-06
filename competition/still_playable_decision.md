@@ -21,8 +21,8 @@ PLAYWRIGHT_PACKAGE=/absolute/path/to/playwright node competition/still_playable_
 The scripted selector settled 18 of 18 replay comparisons. Local
 Ministral 3 8B Q4_K_M with constrained JSON settled 14; choosing the
 first option settled eight. The 18 comparisons reuse the same three
-Chromium traces across six option orders. They are a position check,
-not 18 independent cases. On two orders, Ministral chose the delivery
+Chromium traces across six option orders to check for position bias.
+On two orders, Ministral chose the delivery
 audit, which cannot tell an original delivery from one after a restart.
 
 `still_playable_probe.py` compares observation views of captured traces.
@@ -51,9 +51,8 @@ tasks from the prose notes. Every output omitted the first Resume key.
 Adding Resume deterministically within the key budget recovered one
 task. The airlock sequence reached the goal then restarted. The lift
 sequence never pressed the lock key. The planner reads the fixture
-transition tables, so it is an oracle rather than a comparison on the
-same prose input.
+transition tables, while the model sees only the prose notes.
 
 Before training, test existing games with distinct controls and score a
 strong prompted baseline with the menu step handled by code. Keep the
-restart controls and split cases by game, not by sequence.
+restart controls and put each game entirely in one split.
