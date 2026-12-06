@@ -11,9 +11,8 @@ and the negative controls failed the intended checks.
 | Accept a prerelease when no matching stable version is present | Prose instead of a version list | Included a stable version |
 | Match an enum choice with different casing | Uppercase token, so it only exposed enum support | Lowercase token exposed case-insensitive enum support |
 
-The fixed probes were chosen for these cases before running inference.
-They are development controls, not a general heuristic. The Click
-probe `BLUE` produces a real version difference, but it does not test
+The fixed probes were written for these cases before running inference.
+The Click probe `BLUE` produces a real version difference, but it does not test
 the requested casing behavior. The evaluator explicitly rejects it.
 
 ```bash
@@ -26,8 +25,9 @@ The runner checks the installed wheel metadata for each side. It used
 and Click 8.1.8 and 8.2.1 for enum choice. The local model was Ministral
 3 8B Q4_K_M, seed 42, temperature zero, with constrained JSON.
 
-The recurring issue is satisfying all parts of a trigger, not generating
-legal JSON. Test that hypothesis with a stronger stock prompt that
-enumerates trigger conditions before emitting the input, then compare
-with a reusable scripted baseline. Keep both frozen on the next package
-split. These development cases do not justify training on their own.
+Adding `--check-trigger` asks stock Ministral to check all trigger
+conditions before choosing one input. It passed one of three on the
+same cases by choosing `blue`. The marker still lacked nesting, and
+the prerelease proposal still contained a function call. For a
+held-out test, freeze this prompt and compare it with a reusable
+scripted baseline. These development cases do not justify training.

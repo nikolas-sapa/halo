@@ -54,6 +54,7 @@ function evaluate(python, cache, job, version, input) {
 
 async function main() {
   const [, , python, cache] = process.argv;
+  const checkTrigger = process.argv.includes("--check-trigger");
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
@@ -71,7 +72,7 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
-    const input = model ? await propose(model, job) : null;
+    const input = model ? await propose(model, job, { checkTrigger }) : null;
     process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(job.baseline),
       input, model: model ? score(input) : null })}\n`);
   }

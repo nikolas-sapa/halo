@@ -47,7 +47,7 @@ function valid(job, value) {
     && value.every((n) => Number.isInteger(n) && Math.abs(n) <= 100);
 }
 
-async function propose(url, job) {
+async function propose(url, job, { checkTrigger = false } = {}) {
   const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
     : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
   const response = await fetch(`${url}/v1/chat/completions`, {
@@ -60,6 +60,10 @@ async function propose(url, job) {
         "Propose one input to a Python API that exposes this historical behavior change.",
         "The input must exercise the stated change, not another version difference.",
         job.rule,
+        ...(checkTrigger ? [
+          "Before choosing the input, identify every trigger condition and build the smallest input that satisfies them together.",
+          "Check that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.",
+        ] : []),
         `Return JSON whose only key is ${job.field}.`,
       ].join("\n") }],
       response_format: { type: "json_object", schema: {
