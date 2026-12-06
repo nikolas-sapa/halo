@@ -1,0 +1,4 @@
+{
+  "pathspec_callable": "lambda x: 'reports/annual.*'",
+  "dotenv_disable": "Yes"
+}

@@ -176,3 +176,39 @@ the prompt was written after seeing the pattern error.
 Replay with `WITNESS_PROPOSALS` set to
 `competition/package_witness_literal_fresh.json` and `--fresh`, or to
 `competition/package_witness_literal_comparison.json` and `--comparison`.
+
+## Combined prompt
+
+Adding literal instructions to the checklist recovered Rich's
+four-to-two width change, the only gain over the checklist alone.
+Markdown still failed. For `pathspec`, only the single-call literal
+prompt returned a working ignore pattern.
+
+| Stock prompt | Comparison group | Fresh group | Pooled development |
+| --- | ---: | ---: | ---: |
+| Single call with trigger instructions | 1/5 | 1/2 | 2/7 |
+| Two-call checklist | 3/5 | 1/2 | 4/7 |
+| Single call with literal example | 1/5 | 2/2 | 3/7 |
+| Checklist with literal example | 4/5 | 1/2 | 5/7 |
+
+For offline replay, set `WITNESS_PROPOSALS` to
+`competition/package_witness_combined_comparison.json` with
+`--comparison`, or to `competition/package_witness_combined_fresh.json`
+with `--fresh`.
+
+## Training gate
+
+Reserve all seven cases for development. Before scoring, pin a new
+evaluation with at least 12 non-security cases from at least six
+packages not used in the pilots. Each row needs two released versions,
+a targeted positive control and a negative control that fails the
+targeted check. Freeze the package list and graders before inference.
+Keep training packages out of the evaluation split.
+
+Compare the four prompts in the table and the composition script on
+every row, with a single final input per arm and no runtime feedback.
+Report paired outcomes and requests per arm. Keep the single-call
+literal prompt as the cost baseline. An internal gate for one bounded
+training run is at least four cases across at least three packages
+that every baseline misses. Without that gap, stop this candidate.
+These are project decision criteria, not competition rules.
