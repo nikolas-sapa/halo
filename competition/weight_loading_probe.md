@@ -20,6 +20,14 @@ the timed run to see whether decoding, reads, or copies dominate. Use fresh
 processes and document page-cache state. No patch if the profile shows
 little decoding headroom.
 
+From the checkout root inside the image, run
+`HF_HUB_OFFLINE=1 python -m competition.weight_loading_probe "$SNAPSHOT" --cache-state uncontrolled`.
+The snapshot must already be staged. The probe times Halo's loader, then
+hashes model state and a fixed forward pass outside the timer. Mark the cache
+warm only after deliberately reading the shard files on that worker. The
+receipt reports peak host memory for this process and peak CUDA allocator
+memory for PyTorch.
+
 If the baseline supports a patch, compare it against stock in the same job,
 with at least three repeats per side. Check the same parameter names, shapes,
 dtypes and bytes, then verify a fixed forward pass and saved checkpoint
