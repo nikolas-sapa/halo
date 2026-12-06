@@ -74,6 +74,14 @@ async function replay(browser, url, mode, level = 0, remap = null, chooseKey = n
     const before = await page.evaluate(snapshot);
     assert.equal(before.solved, false);
     await page.evaluate(() => {
+      const { puzzle } = window.game.scene.getScene("Game");
+      let resets = 0;
+      const restart = puzzle.restart;
+      puzzle.restart = function (...args) {
+        resets++;
+        return restart.apply(this, args);
+      };
+      window.replayRestarted = () => resets > 0 || window.game.scene.getScene("Game").puzzle !== puzzle;
       const event = new Event("gamepaddisconnected");
       Object.defineProperty(event, "gamepad", { value: { index: 0, connected: false } });
       window.dispatchEvent(event);
@@ -91,11 +99,9 @@ async function replay(browser, url, mode, level = 0, remap = null, chooseKey = n
     }
     const resumed = await page.evaluate(snapshot);
     assert.deepEqual(resumed, before);
-    let restartObserved = false;
     if (mode === "restart") {
       await tap(page, "r");
       await waitMoves(page, 0);
-      restartObserved = true;
     }
     if (remap) {
       const status = await page.evaluate(async () => {
@@ -111,12 +117,13 @@ async function replay(browser, url, mode, level = 0, remap = null, chooseKey = n
     } else if (mode === "planner") {
       await playMoves(page, before.moves, await solveCurrent(page));
     } else if (mode !== "menu_only") {
-      for (let moves = restartObserved ? 0 : 1; moves < 3; moves++) {
+      for (let moves = mode === "restart" ? 0 : 1; moves < 3; moves++) {
         await tap(page, "ArrowRight");
         await waitMoves(page, moves + 1);
       }
     }
     const after = await page.evaluate(snapshot);
+    const restartObserved = await page.evaluate(() => window.replayRestarted());
     assert.deepEqual(errors, []);
     return { mode, before, resumed, after, restartObserved, continued: after.solved && !restartObserved };
   } finally {
@@ -199,6 +206,7 @@ async function main() {
       assert.deepEqual(await replay(browser, url, mode), first);
       assert.equal(first.after.solved, solved);
       assert.equal(first.continued, continued);
+      assert.equal(first.restartObserved, mode === "restart");
       process.stdout.write(`${JSON.stringify(first)}\n`);
     }
   } finally {

@@ -6,6 +6,10 @@ level. Restarting and then solving it produced the same final board as
 the successful replay, but the move count first returned to zero. The
 checker rejected both controls.
 
+The checker observes calls to the live puzzle's restart method and
+detects replacement of the puzzle object. It does not infer a restart
+from the selected test scenario.
+
 The test uses the MIT-licensed [GH Arcade][arcade] checkout at
 `ef5c1bf377b7f4392a6d44e0c3350238815b27b0`. It runs the upstream
 game and reads its dev-mode scene state. No game code changed. Each
