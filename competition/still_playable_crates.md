@@ -21,6 +21,18 @@ CRATES_LOOPBACK_URL=http://127.0.0.1:5173/GH-Arcade/games/crates/ \
 node competition/still_playable_crates.cjs
 ```
 
+To run both upstream checks from a clean pinned checkout with its
+dependencies installed, use a free loopback port:
+
+```bash
+PLAYWRIGHT_PACKAGE=/absolute/path/to/playwright \
+bash competition/still_playable_upstream.sh /path/to/GH-Arcade 19836
+```
+
+The runner verifies the upstream revision, starts and stops its own Vite
+server, and writes Chromium receipts for Crates and Lander to stdout.
+It does not run inference.
+
 The first level is a scripted control. It takes two Right taps after
 the interruption. The upstream solver also handles harder boards given
 the board state, so a model score on these puzzles alone would not
