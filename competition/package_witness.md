@@ -212,3 +212,17 @@ literal prompt as the cost baseline. An internal gate for one bounded
 training run is at least four cases across at least three packages
 that every baseline misses. Without that gap, stop this candidate.
 These are project decision criteria, not competition rules.
+
+The new split is under construction. Three cases have passing
+controls on cached releases: `zipp` changes the error for listing a
+file, `iniconfig` strips a continuation comment through its new
+default parse entry point, and `importlib-metadata` raises a specific
+error for missing metadata. None has been scored by a model. Nine
+more cases and at least three more packages are needed to meet the gate.
+
+```bash
+node competition/package_witness.cjs python3.12 "$HOME/.cache/uv/wheels-v6/pypi" --gate-controls
+```
+
+The command checks both controls and refuses live inference and saved
+proposals while the split is being assembled.

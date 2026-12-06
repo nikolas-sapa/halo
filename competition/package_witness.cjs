@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
+const gateCases = require("./package_witness_gate_cases.cjs");
 const path = require("node:path");
 const { propose, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -179,17 +180,19 @@ async function main() {
   const documents = process.argv.includes("--documents");
   const comparison = process.argv.includes("--comparison");
   const fresh = process.argv.includes("--fresh");
-  if ([width, transfer, paths, documents, comparison, fresh].filter(Boolean).length > 1) {
+  const gateControls = process.argv.includes("--gate-controls");
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
-  const selected = fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
+  const selected = gateControls ? gateCases : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
   if (model && saved) throw new Error("Choose live inference or saved proposals");
+  if (gateControls && (model || saved)) throw new Error("Gate controls run before model scoring");
   const proposals = saved ? JSON.parse(readFileSync(saved, "utf8")) : null;
   if (saved && (!proposals || typeof proposals !== "object" || Array.isArray(proposals)
     || Object.keys(proposals).length !== selected.length || selected.some(({ id }) => !Object.hasOwn(proposals, id)))) {
@@ -209,6 +212,10 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
+    if (gateControls) {
+      process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
+      continue;
+    }
     const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
     const input = model ? await propose(model, { ...job, rule }, { checkTrigger, checklist, literal }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
