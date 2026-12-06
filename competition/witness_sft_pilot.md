@@ -62,11 +62,12 @@ packages out of training.
 
 ## Final split controls
 
-Four unscored cases span three packages outside the screening split.
-They cover sentinel representation in `typing-extensions`, a `pytz`
-offset update, and two `python-dateutil` parsing changes. The date
-parser controls test a signed month and a sign embedded in offset
-minutes. Run the controls against the cached versions with:
+Six unscored cases span four packages outside the screening split.
+The `typing-extensions` cases cover sentinel representation and
+identity after a pickle round trip. `importlib-resources` covers the
+removal of a deprecated keyword. The time cases cover a `pytz` offset
+update and two `python-dateutil` parsing changes. Run the controls
+against the cached versions with:
 
 ```bash
 node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" --final-controls

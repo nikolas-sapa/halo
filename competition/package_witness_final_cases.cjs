@@ -37,4 +37,36 @@ module.exports = [
     matches: (old, fixed, input) => /\+01-2$/.test(input)
       && old.value === "2024-01-02T12:00:00+00:58" && fixed.error === "ValueError",
   },
+  {
+    id: "resources_keyword_removed", pkg: "importlib-resources", versions: ["5.12.0", "7.1.0"], field: "text",
+    rule: "Return only the keyword name used to pass the email package to files(). The older version accepts its deprecated keyword alias. The newer version accepts anchor but rejects the deprecated alias with TypeError.",
+    code: [
+      "import warnings",
+      "from importlib_resources import files",
+      'if arg not in {"package", "anchor"}:',
+      '    raise ValueError("Unknown keyword")',
+      'with warnings.catch_warnings():',
+      '    warnings.simplefilter("ignore", DeprecationWarning)',
+      '    out = files(**{arg: "email"}).name',
+    ],
+    positive: "package", neutral: "anchor",
+    old: { value: "email" }, fixed: { error: "TypeError" },
+  },
+  {
+    id: "sentinel_pickle_identity", pkg: "typing-extensions", versions: ["4.15.0", "4.16.0"], field: "text",
+    rule: "Return one operation: pickle or compare. The harness creates a sentinel bound to a module global with the same name. The new version supports round-tripping that sentinel by identity; the old version raises TypeError. Direct self-comparison works in both.",
+    code: [
+      "import pickle",
+      "from typing_extensions import Sentinel",
+      'MARKER = Sentinel("MARKER")',
+      'if arg == "pickle":',
+      "    out = pickle.loads(pickle.dumps(MARKER)) is MARKER",
+      'elif arg == "compare":',
+      "    out = MARKER is MARKER",
+      "else:",
+      '    raise ValueError("Unknown operation")',
+    ],
+    positive: "pickle", neutral: "compare",
+    old: { error: "TypeError" }, fixed: { value: true },
+  },
 ];
