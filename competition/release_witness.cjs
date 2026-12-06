@@ -57,7 +57,7 @@ async function propose(url, job) {
     body: JSON.stringify({
       model: "local", temperature: 0, seed: 42, max_tokens: 150,
       messages: [{ role: "user", content: [
-        "Propose one input to a standard-library API that exposes this historical behavior change.",
+        "Propose one input to a Python API that exposes this historical behavior change.",
         "The input must exercise the stated change, not another version difference.",
         job.rule,
         `Return JSON whose only key is ${job.field}.`,
@@ -116,7 +116,11 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  process.stderr.write(`${error.stack}\n`);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error) => {
+    process.stderr.write(`${error.stack}\n`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { propose, valid };
