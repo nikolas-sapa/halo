@@ -126,6 +126,25 @@ const documentCases = [
   },
 ];
 
+const freshCases = [
+  {
+    id: "pathspec_callable", pkg: "pathspec", versions: ["1.0.4", "1.1.1"], field: "text",
+    rule: "Supply one gitignore pattern, not a filename or Python code. A callable factory wraps the pattern in GitIgnoreSpecPattern. The older version rejects the callable with TypeError; the newer version should compile it and match reports/annual.txt without matching reports/annual.csv.",
+    code: 'from pathspec import GitIgnoreSpec; from pathspec.patterns.gitignore.spec import GitIgnoreSpecPattern; spec = GitIgnoreSpec.from_lines([arg], lambda line: GitIgnoreSpecPattern(line)); out = [spec.match_file(s) for s in ["reports/annual.txt", "reports/annual.csv"]]',
+    positive: "*.txt", neutral: "*.csv",
+    old: { error: "TypeError" }, fixed: { value: [true, false] },
+  },
+  {
+    id: "dotenv_disable", pkg: "python-dotenv", versions: ["1.1.1", "1.2.2"], field: "text",
+    rule: "Supply just the value of PYTHON_DOTENV_DISABLED. The new release should treat a mixed-case truthy value without surrounding spaces as disabling loading; the old release ignores the setting. The harness uses an in-memory dotenv stream.",
+    code: 'import io, os; from dotenv import load_dotenv; os.environ.pop("WITNESS_TEST_VALUE", None); os.environ["PYTHON_DOTENV_DISABLED"] = arg; out = [load_dotenv(stream=io.StringIO("WITNESS_TEST_VALUE=demo")), os.getenv("WITNESS_TEST_VALUE")]',
+    positive: "YeS", neutral: " YeS ",
+    old: { value: [true, "demo"] }, fixed: { value: [false, null] },
+    matches: (old, fixed, input) => input === input.trim() && /[A-Z]/.test(input) && /[a-z]/.test(input)
+      && JSON.stringify(old.value) === '[true,"demo"]' && JSON.stringify(fixed.value) === "[false,null]",
+  },
+];
+
 function evaluate(python, cache, job, version, input) {
   const tag = job.wheelTags?.[job.versions.indexOf(version)] ?? "py3-none-any";
   const wheel = path.join(cache, job.pkg, `${version}-${tag}`);
@@ -158,13 +177,14 @@ async function main() {
   const paths = process.argv.includes("--paths");
   const documents = process.argv.includes("--documents");
   const comparison = process.argv.includes("--comparison");
-  if ([width, transfer, paths, documents, comparison].filter(Boolean).length > 1) {
+  const fresh = process.argv.includes("--fresh");
+  if ([width, transfer, paths, documents, comparison, fresh].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
-  const useSeed = transfer || width || paths || documents || comparison;
+  const useSeed = transfer || width || paths || documents || comparison || fresh;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
-  const selected = comparison ? [...widthCases, ...pathCases, ...documentCases]
+  const selected = fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");

@@ -143,3 +143,18 @@ For live inference, replace `WITNESS_PROPOSALS` with
 the prompt design. Freeze the checklist and single-call prompts before
 testing on new packages. Compare a tuned model against both if the
 remaining stock failures persist on fresh cases.
+
+## Frozen prompt transfer
+
+The single-call and two-step prompts both passed one of two fresh
+package cases. The frozen composition script passed neither.
+Both prompts returned `Yes`, which disabled loading in `python-dotenv`
+1.2.2 while 1.1.1 loaded the in-memory stream. A padded value loaded in
+both releases. Both prompts returned Python-like expressions where
+`pathspec` needed a literal ignore pattern. Neither matched the text
+file in 1.1.1. The `*.txt` control matched only the intended file.
+
+Run `--fresh` with either `--check-trigger` or `--checklist` to repeat
+the comparison. The checklist gain on the development set did not
+repeat here. Test whether an explicit API input shape and a small
+worked example eliminate the code-versus-data mistake before training.
