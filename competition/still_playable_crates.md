@@ -27,4 +27,17 @@ the board state, so a model score on these puzzles alone would not
 justify training. Use a different game mechanic to test whether prose
 instructions and observable state leave a gap for the model.
 
+## Next game
+
+Neon Lander uses held keys, timed thrust, fuel and velocity. The game
+exposes a seeded daily stage and separate outcomes for landing and
+crashing. Neon Echo is a weaker choice: if the input includes the
+displayed pad sequence and position, a script can replay the suffix.
+
+Before scoring a model on Lander, verify that a fixed-frame replay can
+land from a pinned midflight state and that releasing the controls does
+not also land. Keep the original attempt by checking the life count.
+Use the same telemetry and held-key budget for both the model and a
+scripted controller. No Lander result is recorded yet.
+
 [arcade]: https://github.com/TMHSDigital/GH-Arcade/tree/ef5c1bf377b7f4392a6d44e0c3350238815b27b0
