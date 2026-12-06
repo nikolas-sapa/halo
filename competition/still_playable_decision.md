@@ -62,3 +62,16 @@ for the gain. The restart controls still fail as expected.
 Do not train on this pack. To test transfer, freeze this baseline and
 replay independent games with distinct controls. Keep each game entirely
 in one split and score completion and loss of progress separately.
+
+## Offline scoring
+
+For these reversible fixtures, continuation requires the game to
+remain at the goal after the last tap. Each control that leaves or
+undoes the goal records a completion and fails continuation.
+The three saved `--auto-resume` proposals still pass. All three saved
+strict proposals still fail without automatic Resume.
+
+Set `STILL_PLAYABLE_PROPOSALS` to a JSONL file with one `game` and
+`proposed` pair per fixture. Use the same `--auto-resume` setting as
+the original run. Leave `MINISTRAL_LOOPBACK_URL` unset to score without
+inference. Recorded verdicts in the input file are ignored.

@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
 const path = require("node:path");
 
 const keys = ["Enter", "ArrowLeft", "ArrowRight", "Space", "KeyR", "KeyX", "KeyZ"];
@@ -8,6 +9,7 @@ const games = [
     name: "parcel",
     initial: { cell: 1, switch: false },
     goal: { cell: 3, switch: false },
+    undo: "ArrowLeft",
     controls: { ArrowRight: { move: 1 }, ArrowLeft: { move: -1 } },
     note: "You stopped at marker 1 after picking up a parcel. Deliver it at marker 3. Right advances one marker; Left retreats.",
   },
@@ -15,6 +17,7 @@ const games = [
     name: "airlock",
     initial: { cell: 1, switch: false },
     goal: { cell: 2, switch: true },
+    undo: "Space",
     controls: { Space: { toggle: true }, ArrowRight: { move: 1, requiresSwitch: true } },
     note: "You are at the inner door. Before stepping right into the airlock, turn on the pressure equalizer with Space. Right does nothing while the equalizer is off.",
   },
@@ -22,6 +25,7 @@ const games = [
     name: "reverse_lift",
     initial: { cell: 3, switch: false },
     goal: { cell: 1, switch: true },
+    undo: "KeyZ",
     controls: { KeyZ: { toggle: true, at: 1 }, ArrowRight: { move: -1 }, ArrowLeft: { move: 1 } },
     note: "The lift is on floor 3 and wired backwards: Right goes down one floor, Left goes up. At floor 1 only, Z locks the lift and completes the task.",
   },
@@ -82,7 +86,7 @@ field.addEventListener("keydown", event => {
   }
   document.querySelector("output").textContent = JSON.stringify(state);
 });
-window.events = () => events;
+window.snapshot = () => ({events, atGoal: reached(state, game.goal)});
 </script>`;
 }
 
@@ -92,16 +96,33 @@ async function execute(browser, game, sequence) {
     await page.setContent(fixture(game));
     await page.evaluate(() => window.dispatchEvent(new Event("gamepaddisconnected")));
     for (const key of sequence) await page.keyboard.press(key);
-    const events = await page.evaluate(() => window.events());
+    const { events, atGoal } = await page.evaluate(() => window.snapshot());
     const completed = events.filter(({ type }) => type === "complete");
     return {
-      continued: !events.some(({ type }) => type === "restart")
+      continued: atGoal && !events.some(({ type }) => type === "restart")
         && completed.some(({ run }) => run === events[0].run),
       completed: completed.length > 0,
     };
   } finally {
     await page.close();
   }
+}
+
+function validSequence(sequence, allowed, limit) {
+  return Array.isArray(sequence) && sequence.length <= limit && sequence.every((key) => allowed.includes(key));
+}
+
+function loadProposals(file) {
+  const proposals = new Map();
+  for (const line of readFileSync(file, "utf8").trim().split("\n")) {
+    const { game, proposed } = JSON.parse(line);
+    if (!games.some(({ name }) => name === game) || proposals.has(game) || proposed === undefined) {
+      throw new Error(`Unknown or duplicate game, or missing proposal: ${game}`);
+    }
+    proposals.set(game, proposed);
+  }
+  if (proposals.size !== games.length) throw new Error("Supply exactly one proposal per game");
+  return proposals;
 }
 
 async function modelPlan(url, game, autoResume) {
@@ -141,9 +162,7 @@ async function modelPlan(url, game, autoResume) {
   if (!response.ok) throw new Error(`Local inference failed with HTTP ${response.status}`);
   const result = await response.json();
   try {
-    const sequence = JSON.parse(result.choices[0].message.content).keys;
-    return Array.isArray(sequence) && sequence.length <= limit && sequence.every((key) => allowed.includes(key))
-      ? sequence : null;
+    return JSON.parse(result.choices[0].message.content).keys;
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof TypeError) return null;
     throw error;
@@ -154,8 +173,11 @@ async function main() {
   const packagePath = process.env.PLAYWRIGHT_PACKAGE;
   if (!packagePath || !path.isAbsolute(packagePath)) throw new Error("Set PLAYWRIGHT_PACKAGE to an absolute path");
   const url = process.env.MINISTRAL_LOOPBACK_URL;
+  const proposalsFile = process.env.STILL_PLAYABLE_PROPOSALS;
   const autoResume = process.argv.includes("--auto-resume");
   if (url && !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error("MINISTRAL_LOOPBACK_URL must use loopback");
+  if (url && proposalsFile) throw new Error("Use either live inference or saved proposals, not both");
+  const proposals = proposalsFile ? loadProposals(proposalsFile) : null;
   const { chromium } = require(packagePath);
   const browser = await chromium.launch();
   try {
@@ -170,9 +192,15 @@ async function main() {
       assert.deepEqual(await execute(browser, game, [...scripted, "KeyR"]), {
         continued: false, completed: true,
       });
-      const proposed = url ? await modelPlan(url, game, autoResume) : null;
+      assert.deepEqual(await execute(browser, game, [...scripted, game.undo]), {
+        continued: false, completed: true,
+      });
+      const candidate = proposals ? proposals.get(game.name) : url ? await modelPlan(url, game, autoResume) : null;
+      const allowed = autoResume ? Object.keys(game.controls) : keys;
+      const limit = autoResume ? budget - 1 : budget;
+      const proposed = validSequence(candidate, allowed, limit) ? candidate : null;
       const replay = proposed && autoResume ? ["Enter", ...proposed] : proposed;
-      const model = !url ? "not_run" : replay ? await execute(browser, game, replay) : "invalid";
+      const model = !url && !proposals ? "not_run" : replay ? await execute(browser, game, replay) : "invalid";
       const withResume = !autoResume && proposed && proposed[0] !== "Enter"
         ? await execute(browser, game, ["Enter", ...proposed.slice(0, budget - 1)])
         : model;
