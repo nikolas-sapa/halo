@@ -62,16 +62,20 @@ packages out of training.
 
 ## Final split controls
 
-Six unscored cases span four packages outside the screening split.
+Eight unscored cases span five packages outside the screening split.
 The `typing-extensions` cases cover sentinel representation and
 identity after a pickle round trip. `importlib-resources` covers the
 removal of a deprecated keyword. The time cases cover a `pytz` offset
-update and two `python-dateutil` parsing changes. Run the controls
-against the cached versions with:
+update and two `python-dateutil` parsing changes. The NumPy cases
+check the container returned by sparse `meshgrid` and a median
+reduction that keeps an empty axis. Run the controls against the
+cached versions with:
 
 ```bash
 node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" --final-controls
 ```
 
-This mode rejects inference and saved proposals. Expand the split
-with unrelated package behaviors before freezing it for evaluation.
+This mode rejects inference and saved proposals. The NumPy controls
+currently pin macOS arm64 wheel tags. Verify equivalent Linux wheels
+and controls before enabling final scoring on the GPU worker. Expand
+the split with unrelated behaviors before freezing it.

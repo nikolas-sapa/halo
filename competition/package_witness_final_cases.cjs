@@ -69,4 +69,34 @@ module.exports = [
     positive: "pickle", neutral: "compare",
     old: { error: "TypeError" }, fixed: { value: true },
   },
+  {
+    id: "meshgrid_sparse_container", pkg: "numpy", versions: ["2.4.6", "2.5.5"], field: "text",
+    wheelTags: Array(2).fill("cp312-cp312-macosx_14_0_arm64"),
+    rule: "Supply two comma-separated flags (true or false), in order sparse,copy. For sparse coordinate grids the older meshgrid returned a list when copying was disabled. The fixed function returns a tuple with the same shapes.",
+    code: [
+      "import numpy as np",
+      'flags = {"true": True, "false": False}',
+      'sparse, copy = (flags[token] for token in arg.split(","))',
+      "grid = np.meshgrid([1, 2], [3], sparse=sparse, copy=copy)",
+      "out = [type(grid).__name__, [x.shape for x in grid]]",
+    ],
+    positive: "true,false", neutral: "true,true",
+    old: { value: ["list", [[1, 2], [1, 1]]] }, fixed: { value: ["tuple", [[1, 2], [1, 1]]] },
+  },
+  {
+    id: "median_empty_kept_axis", pkg: "numpy", versions: ["2.4.6", "2.5.5"], field: "text",
+    wheelTags: Array(2).fill("cp312-cp312-macosx_14_0_arm64"),
+    rule: "Return the comma-separated shape of a three-dimensional array. The harness runs median over the first and third axes. Those axes must have positive size; the kept axis must have size zero. The old reshape fails, while the fixed reduction returns an empty vector.",
+    code: [
+      "import numpy as np",
+      'shape = tuple(int(part) for part in arg.split(","))',
+      "if len(shape) != 3 or not all(0 <= size <= 8 for size in shape):",
+      '    raise ValueError("Expected three axis sizes between zero and eight")',
+      "out = list(np.median(np.ones(shape), axis=(0, 2)).shape)",
+    ],
+    positive: "2,0,3", neutral: "2,1,3",
+    old: { error: "ValueError" }, fixed: { value: [0] },
+    matches: (old, fixed, input) => /^[1-8],0,[1-8]$/.test(input)
+      && old.error === "ValueError" && fixed.value?.length === 1 && fixed.value[0] === 0,
+  },
 ];
