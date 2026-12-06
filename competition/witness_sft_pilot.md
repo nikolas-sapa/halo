@@ -75,7 +75,14 @@ cached versions with:
 node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" --final-controls
 ```
 
-This mode rejects inference and saved proposals. The NumPy controls
-currently pin macOS arm64 wheel tags. Verify equivalent Linux wheels
-and controls before enabling final scoring on the GPU worker. Expand
+This mode rejects inference and saved proposals. NumPy defaults to
+CPython 3.12 macOS arm64 wheels. On Linux, set `WITNESS_NUMPY_WHEEL_TAGS`
+to the two tag suffixes from the unpacked cache directory names, with
+the tag for 2.4.6 first and the tag for 2.5.5 second. Separate them
+with one comma. The runner checks that NumPy imports from the selected
+directory before it scores behavior.
+
+The override reproduced all eight receipts on macOS. Linux wheels
+were not available locally, so rerun these controls on the worker
+and require a zero exit status before enabling final scoring. Expand
 the split with unrelated behaviors before freezing it.

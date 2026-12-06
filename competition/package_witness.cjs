@@ -152,9 +152,16 @@ function evaluate(python, cache, job, version, input) {
   const wheel = path.join(cache, job.pkg, `${version}-${tag}`);
   const code = [
     "import importlib.metadata, json, sys",
+    "from pathlib import Path",
     "wheel, package, version, *deps = sys.argv[1:]",
+    "for directory in [wheel, *deps]:",
+    "    if not Path(directory).is_dir():",
+    "        raise FileNotFoundError(directory)",
     "sys.path[:0] = [wheel, *deps]",
     "assert importlib.metadata.version(package) == version",
+    "if package == 'numpy':",
+    "    import numpy",
+    "    assert Path(numpy.__file__).resolve().is_relative_to(Path(wheel).resolve())",
     "arg = json.loads(sys.stdin.read())",
     "try:",
     ...(Array.isArray(job.code) ? job.code : [job.code]).map((line) => `    ${line}`),
@@ -194,7 +201,13 @@ async function main() {
   const modelName = process.env.WITNESS_MODEL;
   const rawSeed = process.env.WITNESS_SEED ?? "42";
   const vllm = process.argv.includes("--vllm");
-  const selected = finalControls ? finalCases : gateControls || scoreGate ? gateCases
+  const rawNumpyTags = process.env.WITNESS_NUMPY_WHEEL_TAGS;
+  const numpyTags = rawNumpyTags?.split(",");
+  if (numpyTags && (numpyTags.length !== 2 || numpyTags.some((tag) => !/^[a-z0-9_.]+-[a-z0-9_.]+-[a-z0-9_.]+$/.test(tag)))) {
+    throw new Error("WITNESS_NUMPY_WHEEL_TAGS requires two comma-separated wheel tags in old,fixed order");
+  }
+  const selected = finalControls ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
+    ? { ...job, wheelTags: numpyTags } : job) : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
