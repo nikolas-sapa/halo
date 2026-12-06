@@ -36,3 +36,25 @@ It checks eight cases around the effective dates, holds, and renewal limits.
 The reference passed all eight; leaving the old cap in place passed six.
 This validates the source-to-oracle path. It is not a model score, and both
 notices use the same type of policy change.
+
+## Published-notice comparison
+
+`amendment_public_pilot.py` checks complete patches for four paraphrased
+notices from Tompkins, Jacksonville, Morris County, and Detroit. It rejects a
+stale effective date and a patch that changes no policy. Starting values not
+specified by the notices are scenario inputs.
+The clause parser was written against these cases, so its score does not
+measure transfer.
+
+| Method | Exact patch | Redundant but correct state | Wrong date | Wrong policy |
+| --- | ---: | ---: | ---: | ---: |
+| Clause parser | 4 | 0 | 0 | 0 |
+| Stock Ministral 3 8B, local Q4_K_M | 0 | 1 | 3 | 0 |
+| Same model patch with the parser's date | 1 | 2 | 0 | 1 |
+
+The substitution uses the date extracted by the parser. The Tompkins policy
+still fails after that substitution. These cases do
+not justify training for date extraction, patch cleanup, or familiar
+lending notices. The next diagnostic should freeze the baseline before
+testing a different kind of policy, such as a fare transition with
+purchase-date grandfathering, an expiry date, and pass-specific exceptions.
