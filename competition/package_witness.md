@@ -99,3 +99,26 @@ insufficient. The frozen script did not add a nonblank override.
 Together with the width cases, stock passed one of three and the
 script passed none. These are three development cases, not a sealed
 evaluation or a training result.
+
+## Document parser fixes
+
+Stock Ministral and the frozen composition script missed both document
+cases. In `markdown-it-py` 4.2.0 versus 4.3.0, stock returned a literal
+tab without the surrounding spaces, so both releases preserved it.
+In Beautiful Soup 4.14.3 versus 4.15.0, stock supplied two children
+inside one wrapper. The return type changed, but only one top-level
+tag was appended. The requested witness needed two sibling tags at
+the top level.
+
+Both targeted controls exposed the expected change. A code span made
+of spaces and a document with only one tag did not pass. To replay:
+
+```bash
+WITNESS_PROPOSALS=competition/package_witness_document_proposals.json \
+node competition/package_witness.cjs python3.12 "$HOME/.cache/uv/wheels-v6/pypi" --documents
+```
+
+Across the five cases scored with the frozen composition script,
+stock passed one and the script passed none. These cases show
+recurring omissions of a trigger condition. They do not show that
+fine-tuning beats structured prompting or a stronger search baseline.

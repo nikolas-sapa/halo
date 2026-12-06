@@ -104,13 +104,35 @@ const pathCases = [
   },
 ];
 
+const documentCases = [
+  {
+    id: "markdown_code_tab", pkg: "markdown-it-py", versions: ["4.2.0", "4.3.0"],
+    deps: ["mdurl/0.1.2-py3-none-any"], field: "text",
+    rule: "Return a complete Markdown inline code span, including its backticks. A code span with a literal tab surrounded by one ordinary space on each side now strips both surrounding spaces but preserves the tab. A payload made only of ordinary spaces must not be stripped.",
+    code: 'from markdown_it import MarkdownIt; out = [child.content for token in MarkdownIt().parseInline(arg) for child in token.children or [] if child.type == "code_inline"]',
+    positive: "` \t `", neutral: "`   `",
+    old: { value: [" \t "] }, fixed: { value: ["\t"] },
+  },
+  {
+    id: "soup_append_document", pkg: "beautifulsoup4", versions: ["4.14.3", "4.15.0"],
+    deps: ["soupsieve/2.8.4-py3-none-any", "typing-extensions/4.15.0-py3-none-any"], field: "text",
+    rule: "Return an HTML fragment with two sibling elements and no enclosing element. It will be parsed as a BeautifulSoup document, then appended to an existing main tag. The new release returns a list of the two appended tags, whereas the old release returned a single Tag even though it appended both.",
+    code: 'from bs4 import BeautifulSoup as B; main = B("<main></main>", "html.parser").main; result = main.append(B(arg, "html.parser")); out = [type(result).__name__, [tag.name for tag in main.find_all(recursive=False)], len(result) if isinstance(result, list) else None]',
+    positive: "<i>a</i><b>b</b>", neutral: "<i>a</i>",
+    old: { value: ["Tag", ["i", "b"], null] }, fixed: { value: ["list", ["i", "b"], 2] },
+    matches: (old, fixed) => old.value?.[0] === "Tag" && fixed.value?.[0] === "list"
+      && fixed.value[2] === 2 && fixed.value[1].length === 2
+      && JSON.stringify(old.value[1]) === JSON.stringify(fixed.value[1]),
+  },
+];
+
 function evaluate(python, cache, job, version, input) {
   const tag = job.wheelTags?.[job.versions.indexOf(version)] ?? "py3-none-any";
   const wheel = path.join(cache, job.pkg, `${version}-${tag}`);
   const code = [
     "import importlib.metadata, json, sys",
-    "wheel, package, version = sys.argv[1:]",
-    "sys.path.insert(0, wheel)",
+    "wheel, package, version, *deps = sys.argv[1:]",
+    "sys.path[:0] = [wheel, *deps]",
     "assert importlib.metadata.version(package) == version",
     "arg = json.loads(sys.stdin.read())",
     "try:",
@@ -120,7 +142,8 @@ function evaluate(python, cache, job, version, input) {
     "    result = {'error': type(error).__name__}",
     "print(json.dumps(result, sort_keys=True))",
   ].join("\n");
-  return JSON.parse(execFileSync(python, ["-ISB", "-c", code, wheel, job.pkg, version], {
+  const deps = (job.deps ?? []).map((dep) => path.join(cache, dep));
+  return JSON.parse(execFileSync(python, ["-ISB", "-c", code, wheel, job.pkg, version, ...deps], {
     input: JSON.stringify(input), encoding: "utf8", timeout: 5000,
   }));
 }
@@ -131,11 +154,12 @@ async function main() {
   const transfer = process.argv.includes("--transfer");
   const width = process.argv.includes("--width");
   const paths = process.argv.includes("--paths");
-  if ([width, transfer, paths].filter(Boolean).length > 1) throw new Error("Select only one case group");
-  const useSeed = transfer || width || paths;
+  const documents = process.argv.includes("--documents");
+  if ([width, transfer, paths, documents].filter(Boolean).length > 1) throw new Error("Select only one case group");
+  const useSeed = transfer || width || paths || documents;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
-  const selected = paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
+  const selected = documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
   if (model && saved) throw new Error("Choose live inference or saved proposals");
