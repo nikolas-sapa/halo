@@ -35,3 +35,25 @@ declares which view reports task progress and run identity, the scripted
 selector can choose it directly. Reopen this candidate only for games
 without that adapter, where the model must generate an input sequence
 from game-specific instructions and the browser grades its execution.
+
+## Generated key sequences
+
+`still_playable_sequence.cjs` drove Chromium with generated key
+sequences on three authored browser fixtures: a parcel route, an airlock
+with a prerequisite, and a lift with reversed controls. A breadth-first
+planner with access to each fixture's transition table finished all three
+original tasks. Closing the menu alone finished none. Restarting before
+or after the goal failed every continuation check, even when the browser
+recorded a completion.
+
+Constrained local Ministral 3 8B Q4_K_M finished none of the original
+tasks from the prose notes. Every output omitted the first Resume key.
+Adding Resume deterministically within the key budget recovered one
+task. The airlock sequence reached the goal then restarted. The lift
+sequence never pressed the lock key. The planner reads the fixture
+transition tables, so it is an oracle rather than a comparison on the
+same prose input.
+
+Before training, test existing games with distinct controls and score a
+strong prompted baseline with the menu step handled by code. Keep the
+restart controls and split cases by game, not by sequence.
