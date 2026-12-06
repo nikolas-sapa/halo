@@ -47,21 +47,26 @@ function valid(job, value) {
     && value.every((n) => Number.isInteger(n) && Math.abs(n) <= 100);
 }
 
-async function requestJson(url, prompt, properties, maxTokens) {
+async function requestJson(url, prompt, properties, maxTokens, inference) {
+  const schema = { type: "object", required: Object.keys(properties), additionalProperties: false, properties };
+  const responseFormat = inference.vllm
+    ? { type: "json_schema", json_schema: { name: "witness", strict: true, schema } }
+    : { type: "json_object", schema };
   const response = await fetch(`${url}/v1/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json", connection: "close" },
     signal: AbortSignal.timeout(120000),
     body: JSON.stringify({
-      model: "local", temperature: 0, seed: 42, max_tokens: maxTokens,
+      model: inference.model, temperature: 0, seed: inference.seed, max_tokens: maxTokens,
       messages: [{ role: "user", content: prompt.join("\n") }],
-      response_format: { type: "json_object", schema: {
-        type: "object", required: Object.keys(properties), additionalProperties: false, properties,
-      } },
+      response_format: responseFormat,
     }),
   });
   if (!response.ok) throw new Error(`Inference HTTP ${response.status}`);
   const body = await response.json();
+  if (inference.vllm && body.model !== inference.model) {
+    throw new Error(`Requested ${inference.model}, but server reported ${body.model}`);
+  }
   try {
     return JSON.parse(body.choices[0].message.content);
   } catch (error) {
@@ -70,7 +75,10 @@ async function requestJson(url, prompt, properties, maxTokens) {
   }
 }
 
-async function propose(url, job, { checkTrigger = false, checklist = false, literal = false } = {}) {
+async function propose(url, job, {
+  checkTrigger = false, checklist = false, literal = false, model = "local", seed = 42, vllm = false,
+} = {}) {
+  const inference = { model, seed, vllm };
   const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
     : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
   const prompt = [
@@ -91,7 +99,7 @@ async function propose(url, job, { checkTrigger = false, checklist = false, lite
       "Return a JSON array of short strings under conditions. Do not emit the final input.",
     ], { conditions: {
       type: "array", minItems: 1, maxItems: 6, items: { type: "string", minLength: 1, maxLength: 140 },
-    } }, 240);
+    } }, 240, inference);
     const conditions = plan?.conditions;
     if (!Array.isArray(conditions) || conditions.length < 1 || conditions.length > 6
       || !conditions.every((item) => typeof item === "string" && item.length > 0 && item.length <= 140)) return null;
@@ -104,7 +112,7 @@ async function propose(url, job, { checkTrigger = false, checklist = false, lite
     );
   }
   prompt.push(`Return JSON whose only key is ${job.field}.`);
-  return (await requestJson(url, prompt, { [job.field]: fieldSpec }, 150))?.[job.field] ?? null;
+  return (await requestJson(url, prompt, { [job.field]: fieldSpec }, 150, inference))?.[job.field] ?? null;
 }
 
 function matches(job, old, fixed, input) {

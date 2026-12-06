@@ -188,11 +188,19 @@ async function main() {
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
+  const modelName = process.env.WITNESS_MODEL;
+  const rawSeed = process.env.WITNESS_SEED ?? "42";
+  const vllm = process.argv.includes("--vllm");
   const selected = gateControls || scoreGate ? gateCases : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
   if (model && saved) throw new Error("Choose live inference or saved proposals");
+  if (vllm && (!model || !modelName?.trim())) {
+    throw new Error("vLLM scoring requires MINISTRAL_LOOPBACK_URL and WITNESS_MODEL");
+  }
+  const seed = Number(rawSeed);
+  if (!/^\d+$/.test(rawSeed) || !Number.isSafeInteger(seed)) throw new Error("WITNESS_SEED must be a nonnegative safe integer");
   if (gateControls && (model || saved)) throw new Error("Gate controls run before model scoring");
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
@@ -221,7 +229,9 @@ async function main() {
       continue;
     }
     const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
-    const input = model ? await propose(model, { ...job, rule }, { checkTrigger, checklist, literal }) : proposals?.[job.id] ?? null;
+    const input = model ? await propose(model, { ...job, rule }, {
+      checkTrigger, checklist, literal, model: modelName, seed, vllm,
+    }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
     process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(baseline),

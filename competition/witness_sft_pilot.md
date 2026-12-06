@@ -16,7 +16,8 @@ checkout="$PWD"
 (
   cd "${HALO_SCRATCH:?Set HALO_SCRATCH to the mounted scratch directory}" &&
   python "$checkout/competition/witness_sft_data.py" > witness_train.jsonl &&
-  python "$checkout/scripts/training/sft.py" "$checkout/competition/witness_sft_pilot.yaml"
+  python "$checkout/scripts/training/sft.py" "$checkout/competition/witness_sft_pilot.yaml" \
+    --model_revision="${BASE_REVISION:?Set BASE_REVISION to the base model commit}"
 )
 ```
 
@@ -28,6 +29,33 @@ has not been run on a GPU.
 
 The [package split](package_witness.md#frozen-split-results) screens
 for headroom. Its quantized stock results are not the BF16 baseline.
-Score BF16 base and adapter with the same prompt, decoding and grader.
-Reserve new package families for the final comparison and keep the
-screening cases out of training.
+## Paired screening
+
+On a prepared vLLM worker, serve the BF16 base and the saved LoRA
+adapter from one loopback endpoint. Use the same base revision as
+training and verify that `/v1/models` lists both names. For example,
+start the server in the Halo vLLM image with:
+
+```bash
+base=mistralai/Ministral-3-8B-Instruct-2512-BF16
+vllm serve "$base" --dtype bfloat16 --host 127.0.0.1 --port 19833 \
+  --revision "$BASE_REVISION" --enable-lora --max-lora-rank 16 \
+  --lora-modules "witness-pilot=$ADAPTER_DIR"
+```
+
+From an environment with Node.js, Python 3.12, the pinned wheel cache
+and access to that loopback endpoint, run:
+
+```bash
+MINISTRAL_LOOPBACK_URL=http://127.0.0.1:19833 WITNESS_SEED=42 \
+node competition/witness_pair.cjs python3.12 "$WHEEL_CACHE" \
+  mistralai/Ministral-3-8B-Instruct-2512-BF16 witness-pilot
+```
+
+Both arms use the same single-call trigger prompt, JSON schema,
+greedy decoding and deterministic grader. The receipt lists paired
+gains and regressions alongside the totals. `WITNESS_SEED` sets the
+request seed; with greedy decoding it is not a source of sampling
+variance. This command scores the existing screening split. Reserve
+new package families for the final comparison and keep the screening
+packages out of training.
