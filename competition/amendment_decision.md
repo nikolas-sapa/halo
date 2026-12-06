@@ -88,3 +88,20 @@ the Mac. Together with the transit cutover results, this closes the
 single-notice extraction pilot. The checks establish correctness on
 three source notices, not a score on a representative evaluation.
 Further single-notice examples are not the next training gate.
+
+## Merge witnesses
+
+`amendment_witness.py` uses the original Sound Transit fare table and the
+later adult ST Express amendment to check five proposed merges. Four differ
+from the approved policy and one is equivalent on the checked domain.
+Enumeration of the already-transcribed rules judged all five correctly.
+Stock Ministral 3 8B Q4_K_M on the Mac got three right and gave two trips
+that did not distinguish the proposal from the approved policy. Always
+returning no witness got one right.
+
+Enumeration has access to typed rules; the model gets prose. This comparison
+does not show that a parser can translate unseen notices. It does show that
+finding a witness on a small, typed domain does not itself warrant training.
+Park the amendment direction unless independent evidence shows that mapping
+prose into typed rules fails repeatedly after constrained decoding. Do not
+build a training set from these five variations on one amendment.
