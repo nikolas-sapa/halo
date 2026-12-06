@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 const { propose, valid } = require("./release_witness.cjs");
+const { boundaryProbe } = require("./witness_baseline.cjs");
 
 const cases = [
   {
@@ -32,6 +33,42 @@ const cases = [
   },
 ];
 
+const transferCases = [
+  {
+    id: "toml_zero_exponent", pkg: "tomlkit", versions: ["0.15.1", "0.15.2"], field: "text",
+    rule: "Supply a complete TOML document with the top-level key x. The harness reads parse(text)[\"x\"]. Zero in scientific notation should parse with an uppercase exponent marker, just as it does with a lowercase marker.",
+    code: 'from tomlkit import parse; out = parse(arg)["x"].unwrap()',
+    positive: "x = 0E1", neutral: "x = 0e1",
+    old: { error: "InvalidNumberError" }, fixed: { value: 0 },
+  },
+  {
+    id: "attrs_nested_disable", pkg: "attrs", versions: ["25.3.0", "26.1.0"], field: "text",
+    rule: "Return a space-separated sequence of enter, exit, and check actions. Enter opens a validators.disabled() scope; exit closes the most recent scope, and check records whether validators are disabled. Start with validators enabled. The number of enters and exits must match; no exit may close a nonexistent scope. The fix keeps validators disabled after leaving an inner scope while an outer scope remains active.",
+    code: [
+      "from attrs import validators",
+      "stack = []",
+      "out = []",
+      "for cmd in arg.split():",
+      "    if cmd == 'enter':",
+      "        stack.append(validators.disabled())",
+      "        stack[-1].__enter__()",
+      "    elif cmd == 'exit' and stack:",
+      "        stack.pop().__exit__(None, None, None)",
+      "    elif cmd == 'check':",
+      "        out.append(validators.get_disabled())",
+      "    else:",
+      "        raise ValueError(cmd)",
+      "if stack:",
+      "    raise ValueError('unclosed scope')",
+    ],
+    positive: "enter enter exit check exit", neutral: "enter check exit",
+    old: { value: [false] }, fixed: { value: [true] },
+    matches: (old, fixed) => Array.isArray(old.value) && Array.isArray(fixed.value)
+      && old.value.length === fixed.value.length
+      && old.value.some((value, i) => value === false && fixed.value[i] === true),
+  },
+];
+
 function evaluate(python, cache, job, version, input) {
   const wheel = path.join(cache, job.pkg, `${version}-py3-none-any`);
   const code = [
@@ -41,7 +78,7 @@ function evaluate(python, cache, job, version, input) {
     "assert importlib.metadata.version(package) == version",
     "arg = json.loads(sys.stdin.read())",
     "try:",
-    `    ${job.code}`,
+    ...(Array.isArray(job.code) ? job.code : [job.code]).map((line) => `    ${line}`),
     "    result = {'value': out}",
     "except Exception as error:",
     "    result = {'error': type(error).__name__}",
@@ -55,10 +92,11 @@ function evaluate(python, cache, job, version, input) {
 async function main() {
   const [, , python, cache] = process.argv;
   const checkTrigger = process.argv.includes("--check-trigger");
+  const transfer = process.argv.includes("--transfer");
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
-  for (const job of cases) {
+  for (const job of transfer ? transferCases : cases) {
     const score = (input) => {
       if (!valid(job, input)) return { detects: false, valid: false };
       const [old, fixed] = job.versions.map((version) => evaluate(python, cache, job, version, input));
@@ -72,8 +110,10 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
-    const input = model ? await propose(model, job, { checkTrigger }) : null;
-    process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(job.baseline),
+    const rule = transfer ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
+    const input = model ? await propose(model, { ...job, rule }, { checkTrigger }) : null;
+    const baseline = transfer ? boundaryProbe(job.neutral, rule) : job.baseline;
+    process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, baseline: score(baseline),
       input, model: model ? score(input) : null })}\n`);
   }
 }

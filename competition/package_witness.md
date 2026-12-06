@@ -31,3 +31,25 @@ same cases by choosing `blue`. The marker still lacked nesting, and
 the prerelease proposal still contained a function call. For a
 held-out test, freeze this prompt and compare it with a reusable
 scripted baseline. These development cases do not justify training.
+
+## New package transfer
+
+On two fresh package families, both stock and a frozen boundary
+heuristic passed zero of two. Both received the rule text and a neutral
+example. The heuristic applies simple edits such as flipping letter
+case or adding whitespace to that example. It has no package-specific
+logic and cannot synthesize nested action sequences.
+
+`tomlkit` 0.15.1 rejected `x = 0E1`; 0.15.2 read it as zero.
+Stock proposed `x = 1E-10`, which both versions accepted.
+`attrs` 25.3.0 re-enabled validation on exiting an inner disabled
+scope; 26.1.0 kept it disabled until the outer scope ended. Stock
+checked before the inner exit and after the outer exit, missing the
+only point at which behavior differed.
+
+Both failure modes persisted after clarifying the input contract on
+the same cases. Positive controls detected both fixes; neutral inputs
+detected neither. Add `--transfer --check-trigger` to rerun the
+clarified prompt. This was a small development transfer test, not a
+sealed benchmark. A training decision needs more packages and a
+stronger baseline that can compose simple edits and action sequences.
