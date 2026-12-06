@@ -1,0 +1,36 @@
+# GPT-OSS weight loading probe
+
+The amendment experiments do not yet justify a fine-tune. Keep the manifest
+on `ft-mistral` until a different track has a result worth entering.
+
+GPT-OSS release checkpoints store experts in MXFP4. On a whole-model load,
+Halo delegates decoding to Transformers. The existing lazy EP and pipeline
+loaders decode one expert at a time. Halo already measured the EP8
+improvement, so reproducing it is not a new optimization. The open question
+is whether reusing bounded decoding in the ordinary, unsharded load helps
+on one GPU with the same placement, dtype, checkpoint, and sink policy.
+See [GPT-OSS loading](../agent-docs/models/gpt-oss.md) and the
+[whole-model loader](../halo/model_loading/parallel/whole_model.py).
+
+First measure stock `openai/gpt-oss-20b` on one H100 in the pinned Halo
+Hopper image. Stage one public checkpoint revision before timing. Time the
+complete local load through Halo, synchronize CUDA at the boundary, and
+measure peak host and CUDA memory separately. Collect a phase trace outside
+the timed run to see whether decoding, reads, or copies dominate. Use fresh
+processes and document page-cache state. No patch if the profile shows
+little decoding headroom.
+
+If the baseline supports a patch, compare it against stock in the same job,
+with at least three repeats per side. Check the same parameter names, shapes,
+dtypes and bytes, then verify a fixed forward pass and saved checkpoint
+reload. Hash outside the timed interval. A deliberate tensor change must
+fail the parity check. Include every measured point, even a slowdown. Ask
+the organizers how this custom weight-loading result maps to the category
+before declaring a track. These are proposed checks, not run results.
+
+The shared loader is an approval-gated path. A possible change would route
+only supported whole-model GPT-OSS MXFP4 loads to bounded decoding. Preserve
+the existing path for other models and layouts. Before any change, obtain
+specific approval and check against the existing EP, pipeline, and
+FSDP2 checkpoint tests. An in-image change with no new dependency should
+not need a lockfile update or image rebuild.
