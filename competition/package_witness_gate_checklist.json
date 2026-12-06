@@ -1,0 +1,14 @@
+{
+  "zipp_iterdir_member": "import zipfile\n\n# Create a minimal in-memory ZIP with a directory entry (notes/) and a file inside it\nzip_data = b'\\x50\\",
+  "iniconfig_continuation_comment": "[s]\nx = seed\n  next; inline comment",
+  "metadata_missing": "METADATA",
+  "zip_memory_display": "import io\nimport zipfile\n\n# Create an in-memory ZIP file with the exact member path ':zipfile:/notes/readme.txt'\nzip_in_",
+  "ini_section_trim": "[ s ]\nx=seed",
+  "plugin_unregister_mismatch": "alpha,beta",
+  "cache_negative_capacity": "-1",
+  "cache_negative_item_size": "-2",
+  "lexer_lazy_import": "from math import lazy as _",
+  "lexer_builtin_sentinel": "sentinel('test')",
+  "progress_format_infinite": "0.5",
+  "progress_reset_infinite": "-0.000000000000001"
+}

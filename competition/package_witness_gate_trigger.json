@@ -1,0 +1,14 @@
+{
+  "zipp_iterdir_member": "notes/readme.txt",
+  "iniconfig_continuation_comment": "[s]\n  x = seed\n  next;",
+  "metadata_missing": "METADATA",
+  "zip_memory_display": ":zipfile:notes/readme.txt",
+  "ini_section_trim": "[ s ]\nx=seed",
+  "plugin_unregister_mismatch": "alpha,beta",
+  "cache_negative_capacity": "-1",
+  "cache_negative_item_size": "-1",
+  "lexer_lazy_import": "from math import *",
+  "lexer_builtin_sentinel": "sentinel",
+  "progress_format_infinite": "1.0",
+  "progress_reset_infinite": "inf"
+}

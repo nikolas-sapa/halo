@@ -223,5 +223,32 @@ per-case and per-package outcomes.
 node competition/package_witness.cjs python3.12 "$HOME/.cache/uv/wheels-v6/pypi" --gate-controls
 ```
 
-The command checks both controls and refuses live inference and saved
-proposals while the split is being assembled.
+The control command accepts neither live inference nor saved proposals.
+The case definitions were frozen at `d170f22e` before model scoring.
+
+## Frozen split results
+
+The two one-call stock prompts each passed 6/12. Both two-call prompts
+passed 5/12. The composition script passed 0/12. The model was the
+local Ministral 3 8B Q4_K_M used in development.
+
+Every arm missed the same four cases: INI continuation comments,
+missing metadata, an in-memory ZIP path's string representation, and
+lazy import highlighting. These misses span four packages and meet
+the internal threshold for considering one bounded training run.
+The 12 cases include related behaviors within packages, and the
+script is a simple edit heuristic. Treat the result as a screening
+measurement. Keep these packages out of training and reserve an
+additional unseen split for any final result.
+
+Replay one arm with:
+
+```bash
+WITNESS_PROPOSALS=competition/package_witness_gate_trigger.json \
+node competition/package_witness.cjs python3.12 "$HOME/.cache/uv/wheels-v6/pypi" --score-gate
+```
+
+Replace `trigger` with `literal`, `checklist`, or `combined` to replay
+the other model outputs. Live inference uses `--check-trigger`,
+`--check-trigger --literal`, `--checklist`, or `--checklist --literal`,
+respectively, with `MINISTRAL_LOOPBACK_URL` instead of saved proposals.

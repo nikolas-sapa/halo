@@ -1,0 +1,14 @@
+{
+  "zipp_iterdir_member": "notes/readme.txt",
+  "iniconfig_continuation_comment": "[s]\nseed = next; continuation\n",
+  "metadata_missing": "METADATA\n\nMetadata-Version: 2.1\nName: test-package\nVersion: 1.0.0\n",
+  "zip_memory_display": "\ud83d\udcc4:zipfile:notes/readme.txt\nThis file demonstrates the new ZIP member path handling. The root ':zipfile:' is preserved in",
+  "ini_section_trim": "[ s ]\nx=seed",
+  "plugin_unregister_mismatch": "alpha,beta",
+  "cache_negative_capacity": "-1",
+  "cache_negative_item_size": "-1",
+  "lexer_lazy_import": "from math import *",
+  "lexer_builtin_sentinel": "sentinel = 1\nx = sentinel",
+  "progress_format_infinite": "{\"total\":None,\"completed\":1,\"elapsed\":2}",
+  "progress_reset_infinite": "inf"
+}

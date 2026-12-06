@@ -181,18 +181,22 @@ async function main() {
   const comparison = process.argv.includes("--comparison");
   const fresh = process.argv.includes("--fresh");
   const gateControls = process.argv.includes("--gate-controls");
-  if ([width, transfer, paths, documents, comparison, fresh, gateControls].filter(Boolean).length > 1) {
+  const scoreGate = process.argv.includes("--score-gate");
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls, scoreGate].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
-  const useSeed = transfer || width || paths || documents || comparison || fresh;
+  const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
-  const selected = gateControls ? gateCases : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
+  const selected = gateControls || scoreGate ? gateCases : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
   if (model && saved) throw new Error("Choose live inference or saved proposals");
   if (gateControls && (model || saved)) throw new Error("Gate controls run before model scoring");
+  if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
+    throw new Error("Gate split is incomplete");
+  }
   const proposals = saved ? JSON.parse(readFileSync(saved, "utf8")) : null;
   if (saved && (!proposals || typeof proposals !== "object" || Array.isArray(proposals)
     || Object.keys(proposals).length !== selected.length || selected.some(({ id }) => !Object.hasOwn(proposals, id)))) {

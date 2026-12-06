@@ -1,0 +1,14 @@
+{
+  "zipp_iterdir_member": "ZipFile('archive.zip', 'r').iterdir('notes/')",
+  "iniconfig_continuation_comment": "[s]\nx = seed\n  next; continuation",
+  "metadata_missing": "METADATA",
+  "zip_memory_display": "This is the content of the readme file.\n\n# Historical Behavior Change Example\n\nThe ZIP file contains exactly one member:",
+  "ini_section_trim": "[ s ]\nx=seed",
+  "plugin_unregister_mismatch": "alpha,beta",
+  "cache_negative_capacity": "-1",
+  "cache_negative_item_size": "(\"key1\", -3)",
+  "lexer_lazy_import": "from math import lazy as _",
+  "lexer_builtin_sentinel": "sentinel(\"test\")",
+  "progress_format_infinite": "inf",
+  "progress_reset_infinite": "1.7976931348623157e+308"
+}
