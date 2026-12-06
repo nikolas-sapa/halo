@@ -75,3 +75,16 @@ Set `STILL_PLAYABLE_PROPOSALS` to a JSONL file with one `game` and
 `proposed` pair per fixture. Use the same `--auto-resume` setting as
 the original run. Leave `MINISTRAL_LOOPBACK_URL` unset to score without
 inference. Recorded verdicts in the input file are ignored.
+
+## Longer plans
+
+The frozen `--auto-resume --challenge` prompt passed two of three
+additional authored fixtures with local Ministral 3 8B Q4_K_M. The
+planner with structured rules passed all three. Each goal needs four
+gameplay taps. Ministral retracted the bridge one tap early, so its
+final movement was blocked. It completed the freight and brake tasks.
+The browser rejected the menu-only, restart and undo controls. Controls
+may exceed the model's tap budget to exercise the grader directly.
+
+The single miss shows where to look next, but it does not establish a
+training gap on independently built games.

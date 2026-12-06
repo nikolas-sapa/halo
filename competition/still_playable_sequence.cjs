@@ -30,9 +30,44 @@ const games = [
     note: "The lift is on floor 3 and wired backwards: Right goes down one floor, Left goes up. At floor 1 only, Z locks the lift and completes the task.",
   },
 ];
+const challenges = [
+  {
+    name: "bridge_latch",
+    initial: { cell: 0, switch: false },
+    goal: { cell: 2, switch: false },
+    undo: "Space",
+    controls: { Space: { toggle: true }, ArrowRight: { move: 1, requiresSwitch: true }, ArrowLeft: { move: -1 } },
+    note: "Start at marker 0 with the bridge retracted. Space extends or retracts it. Right moves forward one marker only when the bridge is extended. End at marker 2 with the bridge retracted.",
+  },
+  {
+    name: "freight_turnaround",
+    initial: { cell: 1, switch: false },
+    goal: { cell: 0, switch: true },
+    undo: "ArrowRight",
+    controls: {
+      ArrowRight: { move: 1 },
+      ArrowLeft: { move: -1, requiresSwitch: true },
+      KeyX: { toggle: true, at: 2 },
+    },
+    note: "Start at marker 1. Deliver the freight to marker 0 with the coupling engaged. Right moves one marker higher. Left moves one marker lower only with the coupling engaged. X toggles the coupling only at marker 2.",
+  },
+  {
+    name: "interlock",
+    initial: { cell: 1, switch: true },
+    goal: { cell: 3, switch: true },
+    undo: "KeyX",
+    controls: {
+      ArrowRight: { move: 1, requiresSwitch: false },
+      ArrowLeft: { move: -1 },
+      KeyX: { toggle: true },
+    },
+    note: "Start at checkpoint 1 with the brake engaged. X toggles the brake. Right advances one checkpoint only when the brake is released. End at checkpoint 3 with the brake engaged again.",
+  },
+];
 
 function advance(state, action) {
-  if (!action || (action.requiresSwitch && !state.switch) || (action.at !== undefined && action.at !== state.cell)) {
+  if (!action || (action.requiresSwitch !== undefined && state.switch !== action.requiresSwitch)
+    || (action.at !== undefined && action.at !== state.cell)) {
     return state;
   }
   return {
@@ -112,16 +147,16 @@ function validSequence(sequence, allowed, limit) {
   return Array.isArray(sequence) && sequence.length <= limit && sequence.every((key) => allowed.includes(key));
 }
 
-function loadProposals(file) {
+function loadProposals(file, selectedGames) {
   const proposals = new Map();
   for (const line of readFileSync(file, "utf8").trim().split("\n")) {
     const { game, proposed } = JSON.parse(line);
-    if (!games.some(({ name }) => name === game) || proposals.has(game) || proposed === undefined) {
+    if (!selectedGames.some(({ name }) => name === game) || proposals.has(game) || proposed === undefined) {
       throw new Error(`Unknown or duplicate game, or missing proposal: ${game}`);
     }
     proposals.set(game, proposed);
   }
-  if (proposals.size !== games.length) throw new Error("Supply exactly one proposal per game");
+  if (proposals.size !== selectedGames.length) throw new Error("Supply exactly one proposal per game");
   return proposals;
 }
 
@@ -175,13 +210,14 @@ async function main() {
   const url = process.env.MINISTRAL_LOOPBACK_URL;
   const proposalsFile = process.env.STILL_PLAYABLE_PROPOSALS;
   const autoResume = process.argv.includes("--auto-resume");
+  const selectedGames = process.argv.includes("--challenge") ? challenges : games;
   if (url && !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error("MINISTRAL_LOOPBACK_URL must use loopback");
   if (url && proposalsFile) throw new Error("Use either live inference or saved proposals, not both");
-  const proposals = proposalsFile ? loadProposals(proposalsFile) : null;
+  const proposals = proposalsFile ? loadProposals(proposalsFile, selectedGames) : null;
   const { chromium } = require(packagePath);
   const browser = await chromium.launch();
   try {
-    for (const game of games) {
+    for (const game of selectedGames) {
       const scripted = plan(game);
       const reference = await execute(browser, game, scripted);
       assert.deepEqual(reference, { continued: true, completed: true });
