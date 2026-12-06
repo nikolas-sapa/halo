@@ -28,6 +28,17 @@ warm only after deliberately reading the shard files on that worker. The
 receipt reports peak host memory for this process and peak CUDA allocator
 memory for PyTorch.
 
+The Modal runner stages the pinned public snapshot and runs the probe once
+on H100, with no retries and a 20-minute execution timeout. Before calling
+it, verify at least $5 of applicable credits and a $0 net spend limit in
+the target workspace's Usage & Billing page. The flag records that check;
+it cannot query or change the workspace's limit.
+
+```bash
+MODAL_PROFILE="$PROFILE" "$HOME/scratch/modal-halo-venv/bin/python" \
+  competition/modal_weight_loading_probe.py --credit-guard-confirmed
+```
+
 If the baseline supports a patch, compare it against stock in the same job,
 with at least three repeats per side. Check the same parameter names, shapes,
 dtypes and bytes, then verify a fixed forward pass and saved checkpoint
