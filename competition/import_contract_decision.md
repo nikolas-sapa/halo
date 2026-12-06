@@ -32,3 +32,18 @@ untuned Ministral. Report wrong imports and unnecessary clarification
 separately. Run a bounded training smoke only if the remaining cases recur and
 the BF16 baseline still misses them. White Circle reward and Lovable replay
 are downstream of a reproducible main-track result.
+
+## Transfer result
+
+The timestamp and rate fixtures use [JavaScript epoch milliseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now),
+[Python epoch seconds](https://docs.python.org/3/library/time.html), and
+[OpenMetrics ratio conventions](https://prometheus.io/docs/specs/om/open_metrics_spec/).
+Exports and handoffs are authored; the source conventions are documented.
+
+The registry resolved all four known-source cases without model inference.
+Without a registry entry, the scope rule got 8/12 with zero wrong imports.
+Stock local Ministral got 7/12 with two wrong imports. These results do not
+show a reason to train a general import router. Reopen only with independent
+evidence that a common unregistered case defeats scope rules and cannot be
+settled with a structured source contract. Keep the registry as the first
+step for any future model.
