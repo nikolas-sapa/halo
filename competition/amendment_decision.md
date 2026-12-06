@@ -74,3 +74,17 @@ raised the same model to 16/16, with no expected field values in the schema.
 The 16 probes check only two source notices and do not measure generalization.
 Do not train on this evidence: the stronger prompted baseline already
 solves both scoped projections.
+
+## Fare scope
+
+`amendment_fare_scope.py` checks ten outcomes from one Singapore Public
+Transport Council fare announcement. The checks cover the effective date,
+the inclusive 3.2 km threshold, and different express fare adjustments for
+adult and concession riders. Each deliberate mutation failed at least one
+check.
+
+Stock Ministral 3 8B Q4_K_M with constrained JSON passed all ten checks on
+the Mac. Together with the transit cutover results, this closes the
+single-notice extraction pilot. The checks establish correctness on
+three source notices, not a score on a representative evaluation.
+Further single-notice examples are not the next training gate.
