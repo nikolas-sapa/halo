@@ -92,6 +92,18 @@ const widthCases = [
   },
 ];
 
+const pathCases = [
+  {
+    id: "mac_xdg_cache_override", pkg: "platformdirs", versions: ["4.4.0", "4.10.0"], field: "text",
+    rule: "Supply only the value of XDG_CACHE_HOME. MacOS('demo').user_cache_dir should use absolute base /alt/cache and append demo. Surround the base with spaces: the fixed package strips them. A blank value must leave the default untouched.",
+    code: 'import os; from platformdirs.macos import MacOS; os.environ["HOME"] = "/home/witness"; os.environ["XDG_CACHE_HOME"] = arg; out = MacOS("demo").user_cache_dir',
+    positive: " /alt/cache ", neutral: " ",
+    old: { value: "/home/witness/Library/Caches/demo" }, fixed: { value: "/alt/cache/demo" },
+    matches: (old, fixed, input) => input !== input.trim() && input.trim() === "/alt/cache"
+      && old.value === "/home/witness/Library/Caches/demo" && fixed.value === "/alt/cache/demo",
+  },
+];
+
 function evaluate(python, cache, job, version, input) {
   const tag = job.wheelTags?.[job.versions.indexOf(version)] ?? "py3-none-any";
   const wheel = path.join(cache, job.pkg, `${version}-${tag}`);
@@ -118,11 +130,12 @@ async function main() {
   const checkTrigger = process.argv.includes("--check-trigger");
   const transfer = process.argv.includes("--transfer");
   const width = process.argv.includes("--width");
-  if (width && transfer) throw new Error("Select only one case group");
-  const useSeed = transfer || width;
+  const paths = process.argv.includes("--paths");
+  if ([width, transfer, paths].filter(Boolean).length > 1) throw new Error("Select only one case group");
+  const useSeed = transfer || width || paths;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
-  const selected = width ? widthCases : transfer ? transferCases : cases;
+  const selected = paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
   if (model && !/^http:\/\/127\.0\.0\.1:\d+$/.test(model)) throw new Error("Use a loopback model origin");
   if (model && saved) throw new Error("Choose live inference or saved proposals");

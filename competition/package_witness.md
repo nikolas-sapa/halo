@@ -83,3 +83,19 @@ node competition/package_witness.cjs python3.12 "$HOME/.cache/uv/wheels-v6/pypi"
 
 One pass on two related behaviors cannot establish an advantage
 across domains or justify training.
+
+## Cache directory override
+
+Both stock Ministral and the frozen composition script missed a
+`platformdirs` change outside the terminal-width cases. With
+`--paths --check-trigger`, the model returned `/alt/cache demo` as
+the override. Version 4.10.0 resolved that to `/alt/cache demo/demo`,
+which differed from 4.4.0 but did not prove the requested trimming.
+The positive control used ` /alt/cache ` and resolved to
+`/alt/cache/demo`. A blank override used the default in both releases.
+
+The runner scores the requested behavior, so a difference alone is
+insufficient. The frozen script did not add a nonblank override.
+Together with the width cases, stock passed one of three and the
+script passed none. These are three development cases, not a sealed
+evaluation or a training result.
