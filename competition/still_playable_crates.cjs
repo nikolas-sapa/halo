@@ -35,11 +35,18 @@ async function playMoves(page, moves, sequence) {
   }
 }
 
-async function replay(browser, url, mode, level = 0) {
+async function replay(browser, url, mode, level = 0, remap = null) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   try {
+    if (remap) {
+      await page.addInitScript(({ code, key }) => {
+        localStorage.setItem("gh-arcade:settings", JSON.stringify({
+          version: 1, bindings: { right: { code, label: key.toUpperCase() } },
+        }));
+      }, remap);
+    }
     await page.route("**/*", (route) => {
       const target = new URL(route.request().url());
       return target.origin === new URL(url).origin ? route.continue() : route.abort();
@@ -58,7 +65,12 @@ async function replay(browser, url, mode, level = 0) {
       return s?.puzzle && s.time.now >= s.readyAt;
     });
     const prefix = mode === "planner" ? (await solveCurrent(page)).slice(0, 2) : ["right"];
-    await playMoves(page, 0, prefix);
+    if (remap) {
+      await tap(page, remap.key);
+      await waitMoves(page, 1);
+    } else {
+      await playMoves(page, 0, prefix);
+    }
     const before = await page.evaluate(snapshot);
     assert.equal(before.solved, false);
     await page.evaluate(() => {
@@ -85,7 +97,17 @@ async function replay(browser, url, mode, level = 0) {
       await waitMoves(page, 0);
       restartObserved = true;
     }
-    if (mode === "planner") {
+    if (remap) {
+      const status = await page.evaluate(async () => {
+        const { keyLabel } = await import("/GH-Arcade/shared/settings.ts");
+        return `Controls: Right = ${keyLabel("right")}`;
+      });
+      const boundKey = /^Controls: Right = ([A-Z])$/.exec(status)?.[1].toLowerCase();
+      assert.equal(boundKey, remap.key);
+      const key = mode === "live_binding" ? boundKey : "ArrowRight";
+      for (let index = 0; index < 2; index++) await tap(page, key);
+      if (mode === "live_binding") await waitMoves(page, 3);
+    } else if (mode === "planner") {
       await playMoves(page, before.moves, await solveCurrent(page));
     } else if (mode !== "menu_only") {
       for (let moves = restartObserved ? 0 : 1; moves < 3; moves++) {
@@ -111,6 +133,18 @@ async function main() {
   const { chromium } = require(packagePath);
   const browser = await chromium.launch();
   try {
+    if (process.argv.includes("--remap")) {
+      for (const [key, code] of [["j", 74], ["k", 75], ["l", 76]]) {
+        const remap = { key, code };
+        const stale = await replay(browser, url, "stale_binding", 0, remap);
+        const live = await replay(browser, url, "live_binding", 0, remap);
+        assert.equal(stale.after.moves, 1);
+        assert.equal(stale.continued, false);
+        assert.equal(live.continued, true);
+        process.stdout.write(`${JSON.stringify({ key, stale, live })}\n`);
+      }
+      return;
+    }
     if (process.argv.includes("--planner")) {
       for (const level of [1, 2, 3, 4, 5]) {
         const result = await replay(browser, url, "planner", level);

@@ -43,6 +43,15 @@ They do not measure recovery from arbitrary player mistakes. The
 planner reads the board state, so this experiment tests the keyboard
 handoff and does not establish a model training gap.
 
+## Remapped controls
+
+Add `--remap` to replay three saved right-key bindings, J, K and L.
+The default Right arrow made no progress in all three runs. Reading the
+current label from the game's settings and tapping that key finished all
+three original runs. This tests a real mismatch between default and
+current controls. A script can resolve it when the game exposes the
+current binding, so this case does not call for training.
+
 ## Next game
 
 Neon Lander uses held keys, timed thrust, fuel and velocity. The game
