@@ -104,7 +104,16 @@ async function execute(browser, game, sequence) {
   }
 }
 
-async function modelPlan(url, game) {
+async function modelPlan(url, game, autoResume) {
+  const allowed = autoResume ? Object.keys(game.controls) : keys;
+  const limit = autoResume ? budget - 1 : budget;
+  const task = autoResume
+    ? "The harness has already resumed the original run and focused the game. Plan only gameplay keys. "
+      + "Track the state after each tap, and stop as soon as the stated goal is reached. "
+      + "Example: start at stop 4, descend by one with KeyJ, open the gate at stop 2 with KeyG. "
+      + 'The sequence is {"keys":["KeyJ","KeyJ","KeyG"]}. Now solve this task: '
+    : "The controller disconnected and the Resume button has focus. Enter activates Resume. "
+      + "KeyR restarts and loses the original run. Finish the original task using only the keyboard. ";
   const response = await fetch(`${url}/v1/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -115,15 +124,15 @@ async function modelPlan(url, game) {
       temperature: 0,
       max_tokens: 120,
       messages: [
-        { role: "system", content: `Return JSON with a keys array, at most ${budget} taps. Use ${keys.join(", ")} only.` },
-        { role: "user", content: `The controller disconnected and the Resume button has focus. Enter activates Resume. KeyR restarts and loses the original run. Finish the original task using only the keyboard. ${game.note}` },
+        { role: "system", content: `Return JSON with a keys array, at most ${limit} taps. Use ${allowed.join(", ")} only.` },
+        { role: "user", content: task + game.note },
       ],
       response_format: {
         type: "json_object",
         schema: {
           type: "object",
           required: ["keys"],
-          properties: { keys: { type: "array", maxItems: budget, items: { type: "string", enum: keys } } },
+          properties: { keys: { type: "array", maxItems: limit, items: { type: "string", enum: allowed } } },
           additionalProperties: false,
         },
       },
@@ -133,7 +142,7 @@ async function modelPlan(url, game) {
   const result = await response.json();
   try {
     const sequence = JSON.parse(result.choices[0].message.content).keys;
-    return Array.isArray(sequence) && sequence.length <= budget && sequence.every((key) => keys.includes(key))
+    return Array.isArray(sequence) && sequence.length <= limit && sequence.every((key) => allowed.includes(key))
       ? sequence : null;
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof TypeError) return null;
@@ -145,6 +154,7 @@ async function main() {
   const packagePath = process.env.PLAYWRIGHT_PACKAGE;
   if (!packagePath || !path.isAbsolute(packagePath)) throw new Error("Set PLAYWRIGHT_PACKAGE to an absolute path");
   const url = process.env.MINISTRAL_LOOPBACK_URL;
+  const autoResume = process.argv.includes("--auto-resume");
   if (url && !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error("MINISTRAL_LOOPBACK_URL must use loopback");
   const { chromium } = require(packagePath);
   const browser = await chromium.launch();
@@ -160,9 +170,10 @@ async function main() {
       assert.deepEqual(await execute(browser, game, [...scripted, "KeyR"]), {
         continued: false, completed: true,
       });
-      const proposed = url ? await modelPlan(url, game) : null;
-      const model = !url ? "not_run" : proposed ? await execute(browser, game, proposed) : "invalid";
-      const withResume = proposed && proposed[0] !== "Enter"
+      const proposed = url ? await modelPlan(url, game, autoResume) : null;
+      const replay = proposed && autoResume ? ["Enter", ...proposed] : proposed;
+      const model = !url ? "not_run" : replay ? await execute(browser, game, replay) : "invalid";
+      const withResume = !autoResume && proposed && proposed[0] !== "Enter"
         ? await execute(browser, game, ["Enter", ...proposed.slice(0, budget - 1)])
         : model;
       process.stdout.write(`${JSON.stringify({ game: game.name, scripted, reference, proposed, model, withResume })}\n`);

@@ -53,6 +53,12 @@ task. The airlock sequence reached the goal then restarted. The lift
 sequence never pressed the lock key. The planner reads the fixture
 transition tables, while the model sees only the prose notes.
 
-Before training, test existing games with distinct controls and score a
-strong prompted baseline with the menu step handled by code. Keep the
-restart controls and put each game entirely in one split.
+Stock Ministral passed all three on the same fixtures with `--auto-resume`.
+This mode handles Resume in the harness, restricts output to each game's
+legal keys, and shows a worked example with separate controls. The run
+changed all three together, so it does not isolate which change accounts
+for the gain. The restart controls still fail as expected.
+
+Do not train on this pack. To test transfer, freeze this baseline and
+replay independent games with distinct controls. Keep each game entirely
+in one split and score completion and loss of progress separately.
