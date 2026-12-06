@@ -213,12 +213,11 @@ training run is at least four cases across at least three packages
 that every baseline misses. Without that gap, stop this candidate.
 These are project decision criteria, not competition rules.
 
-The new split is under construction. Three cases have passing
-controls on cached releases: `zipp` changes the error for listing a
-file, `iniconfig` strips a continuation comment through its new
-default parse entry point, and `importlib-metadata` raises a specific
-error for missing metadata. None has been scored by a model. Nine
-more cases and at least three more packages are needed to meet the gate.
+The split contains 12 cases across seven packages: `zipp`,
+`iniconfig`, `importlib-metadata`, `pluggy`, `cachetools`, `pygments`
+and `tqdm`. All controls passed against cached releases before
+inference. Some packages have two related cases, so report both
+per-case and per-package outcomes.
 
 ```bash
 node competition/package_witness.cjs python3.12 "$HOME/.cache/uv/wheels-v6/pypi" --gate-controls
