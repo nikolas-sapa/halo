@@ -33,3 +33,28 @@ module.exports = [
     old: { error: "AttributeError" }, fixed: { value: true },
   },
 ];
+
+module.exports.successorCases = [
+  {
+    id: "tomlkit_single_part_key", pkg: "tomlkit", versions: ["0.13.3", "0.15.1"], field: "text",
+    rule: "Provide text encoding a JSON array whose sole element is the string alpha. The harness passes the array to tomlkit.key. The newer release builds a SingleKey for an array with one part; the older release builds a DottedKey. A plain string works as a SingleKey in both.",
+    code: [
+      "import json",
+      "from tomlkit import key",
+      "value = json.loads(arg)",
+      'if value not in ("alpha", ["alpha"]): raise ValueError()',
+      "item = key(value)",
+      "out = [type(item).__name__, item.as_string()]",
+    ],
+    positive: '["alpha"]', neutral: '"alpha"',
+    old: { value: ["DottedKey", "alpha"] }, fixed: { value: ["SingleKey", "alpha"] },
+  },
+  {
+    id: "tomlkit_array_rejects_scalar", pkg: "tomlkit", versions: ["0.13.3", "0.15.1"], field: "text",
+    rule: "Give a TOML value containing the integer two with no brackets. The harness passes the text to tomlkit.array. The old helper accepted a scalar and returned an Integer; the newer helper rejects anything other than an array. The neutral value uses brackets.",
+    code: "from tomlkit import array; out = type(array(arg)).__name__",
+    positive: "2", neutral: "[2]",
+    old: { value: "Integer" }, fixed: { error: "ValueError" },
+    matches: (old, fixed, input) => input.trim() === "2" && old.value === "Integer" && fixed.error === "ValueError",
+  },
+];
