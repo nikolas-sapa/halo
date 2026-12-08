@@ -8,6 +8,7 @@ const v3Cases = require("./package_witness_v3_cases.cjs");
 const challengerCases = require("./package_witness_challenger_cases.cjs");
 const { successorCases } = challengerCases;
 const v4Cases = require("./package_witness_v4_cases.cjs");
+const v5Cases = require("./package_witness_v5_cases.cjs");
 const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -198,11 +199,12 @@ async function main() {
   const v2Controls = process.argv.includes("--v2-controls");
   const v3Controls = process.argv.includes("--v3-controls");
   const v4Controls = process.argv.includes("--v4-controls");
+  const v5Controls = process.argv.includes("--v5-controls");
   const exportDevelopment = process.argv.includes("--export-development-sft");
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportSuccessor = process.argv.includes("--export-successor-sft");
   const exportTraining = exportDevelopment || exportChallenger || exportSuccessor;
-  const controlsOnly = gateControls || finalControls || v2Controls || v3Controls || v4Controls;
+  const controlsOnly = gateControls || finalControls || v2Controls || v3Controls || v4Controls || v5Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
@@ -213,7 +215,7 @@ async function main() {
   const v3Split = v3Controls || scoreV3;
   const v4Split = v4Controls || scoreV4;
   const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4;
-  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls,
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, exportDevelopment, exportChallenger, exportSuccessor].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
@@ -236,7 +238,7 @@ async function main() {
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
-    : gateControls || scoreGate ? gateCases
+    : v5Controls ? v5Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -275,12 +277,13 @@ async function main() {
   const trainingRows = [];
   const previousSplits = [...gateCases, ...finalCases, ...v2Cases, ...v3Cases];
   if (exportTraining) {
-    const reserved = new Set([...previousSplits, ...v4Cases].map(({ pkg }) => pkg));
+    const reserved = new Set([...previousSplits, ...v4Cases, ...v5Cases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
-  if (v4Split) {
-    const used = new Set([...previousSplits, ...developmentCases, ...challengerCases, ...successorCases].map(({ pkg }) => pkg));
-    assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in challenger holdout");
+  if (v4Split || v5Controls) {
+    const used = new Set([...previousSplits, ...(v5Controls ? v4Cases : []),
+      ...developmentCases, ...challengerCases, ...successorCases].map(({ pkg }) => pkg));
+    assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in holdout");
   }
   for (const job of selected) {
     const score = (input) => {
@@ -307,7 +310,7 @@ async function main() {
       ] });
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Split) {
+    if (finalSplit || v2Split || v3Split || v4Split || v5Controls) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
