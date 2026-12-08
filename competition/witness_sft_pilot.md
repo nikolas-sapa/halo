@@ -434,3 +434,9 @@ and the macOS fonts property in platformdirs. All four positive
 inputs reproduce their stated changes on the pinned wheels, and
 the neutral inputs return identical results in both releases.
 No package used as a target in a scored split enters this export.
+
+V8 contains ten cases across six target packages and was checked
+before training. Compare stock, the challenger and the expanded-data
+adapter with `--score-v8 --vllm --check-trigger` at seed 42. Keep
+the one-proposal budget. Apply the v7 advancement rule and repeat
+any qualifying comparison at seeds 43 and 44.

@@ -182,7 +182,8 @@ function evaluate(python, cache, job, version, input) {
     "    result = {'error': type(error).__name__}",
     "print(json.dumps(result, sort_keys=True))",
   ].join("\n");
-  const deps = (job.deps ?? []).map((dep) => path.join(cache, dep));
+  const deps = [...(job.deps ?? []), ...(job.versionDeps?.[job.versions.indexOf(version)] ?? [])]
+    .map((dep) => path.join(cache, dep));
   return JSON.parse(execFileSync(python, ["-ISB", "-c", code, wheel, job.pkg, version, ...deps], {
     input: JSON.stringify(input), encoding: "utf8", timeout: 5000,
   }));
@@ -231,6 +232,7 @@ async function main() {
   const scoreV5 = process.argv.includes("--score-v5");
   const scoreV6 = process.argv.includes("--score-v6");
   const scoreV7 = process.argv.includes("--score-v7");
+  const scoreV8 = process.argv.includes("--score-v8");
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
   const v3Split = v3Controls || scoreV3;
@@ -238,9 +240,10 @@ async function main() {
   const v5Split = v5Controls || scoreV5;
   const v6Split = v6Controls || scoreV6;
   const v7Split = v7Controls || scoreV7;
-  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6 || scoreV7;
+  const v8Split = v8Controls || scoreV8;
+  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6 || scoreV7 || scoreV8;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
-    v6Controls, v7Controls, v8Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7,
+    v6Controls, v7Controls, v8Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7, scoreV8,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
     exportDiverse, promptDevelopment].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
@@ -267,7 +270,7 @@ async function main() {
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
-    : v5Split ? v5Cases : v6Split ? v6Cases : v7Split ? v7Cases : v8Controls ? v8Cases : gateControls || scoreGate ? gateCases
+    : v5Split ? v5Cases : v6Split ? v6Cases : v7Split ? v7Cases : v8Split ? v8Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -317,6 +320,10 @@ async function main() {
     || new Set(v7Cases.map(({ id }) => id)).size !== v7Cases.length)) {
     throw new Error("V7 split is incomplete or has duplicate cases");
   }
+  if (v8Split && (v8Cases.length !== 10 || new Set(v8Cases.map(({ pkg }) => pkg)).size < 6
+    || new Set(v8Cases.map(({ id }) => id)).size !== v8Cases.length)) {
+    throw new Error("V8 split is incomplete or has duplicate cases");
+  }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
   }
@@ -335,11 +342,11 @@ async function main() {
   if (exportContrast) {
     assert.deepEqual(Object.keys(neutralExplanations).sort(), selected.map(({ id }) => id).sort());
   }
-  if (v4Split || v5Split || v6Split || v7Split || v8Controls) {
+  if (v4Split || v5Split || v6Split || v7Split || v8Split) {
     const used = new Set([...previousSplits,
-      ...(v5Split || v6Split || v7Split || v8Controls ? v4Cases : []),
-      ...(v6Split || v7Split || v8Controls ? v5Cases : []), ...(v7Split || v8Controls ? v6Cases : []),
-      ...(v8Controls ? v7Cases : []),
+      ...(v5Split || v6Split || v7Split || v8Split ? v4Cases : []),
+      ...(v6Split || v7Split || v8Split ? v5Cases : []), ...(v7Split || v8Split ? v6Cases : []),
+      ...(v8Split ? v7Cases : []),
       ...developmentCases, ...challengerCases, ...successorCases, ...diverseCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in holdout");
   }
@@ -376,7 +383,7 @@ async function main() {
       }
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split || v8Controls) {
+    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split || v8Split) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
