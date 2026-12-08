@@ -32,10 +32,14 @@ include the two earlier synthetic-data runs.
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python /workspace/scripts/training/sft.py /workspace/competition/witness_sft_pilot.yaml \
+  --max_steps=12 --save_steps=12 --model_revision=fb3313d27dd71163eb24636a1845883489b542f2
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Run training in a scratch directory containing `witness_train.jsonl`.
+The [pilot protocol](witness_sft_pilot.md#historical-pilot) shows how to
+export that file and score the base and adapter separately. The
+[receipts](witness_receipts/) record every proposal and verdict.
 
 ## What it builds on
 

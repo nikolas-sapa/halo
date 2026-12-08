@@ -1,0 +1,293 @@
+{
+  "base": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "adapter": "witness-pilot-v3",
+  "seed": 42,
+  "cases": 10,
+  "basePassed": 1,
+  "adapterPassed": 4,
+  "gains": [
+    "wheel_preserves_modern_metadata_version",
+    "pathable_distinct_roots",
+    "flit_private_import_annotation"
+  ],
+  "regressions": [],
+  "split": "v3",
+  "gainPackages": [
+    "wheel",
+    "pathable",
+    "flit-core"
+  ],
+  "advances": true,
+  "rows": [
+    {
+      "id": "tzlocal_multicomponent_zone",
+      "package": "tzlocal",
+      "base": {
+        "input": "/zones/America/Buenos_Aires",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "America/Buenos_Aires"
+        },
+        "fixed": {
+          "value": "America/Buenos_Aires"
+        }
+      },
+      "adapter": {
+        "input": "/zones/Argentina/Buenos_Aires",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": null
+        },
+        "fixed": {
+          "value": null
+        }
+      }
+    },
+    {
+      "id": "annotated_types_doc_constructor",
+      "package": "annotated-types",
+      "base": {
+        "input": "Metadata",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": false
+        },
+        "fixed": {
+          "value": false
+        }
+      },
+      "adapter": {
+        "input": "DocumentationMetadata",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": false
+        },
+        "fixed": {
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "flit_stub_module_name",
+      "package": "flit-core",
+      "base": {
+        "input": "demo_lib-stubs",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "demo_lib_stubs"
+        },
+        "fixed": {
+          "value": "demo_lib-stubs"
+        }
+      },
+      "adapter": {
+        "input": "demo-lib",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "demo_lib"
+        },
+        "fixed": {
+          "value": "demo_lib"
+        }
+      }
+    },
+    {
+      "id": "flit_unrecognized_project_key",
+      "package": "flit-core",
+      "base": {
+        "input": "{",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "error": "ValueError"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      },
+      "adapter": {
+        "input": "keywords:old,keywords:new",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "error": "ValueError"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      }
+    },
+    {
+      "id": "wheel_metadata_version_floor",
+      "package": "wheel",
+      "base": {
+        "input": "1.1",
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "2.4"
+        },
+        "fixed": {
+          "value": "1.2"
+        }
+      },
+      "adapter": {
+        "input": "1.1",
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "2.4"
+        },
+        "fixed": {
+          "value": "1.2"
+        }
+      }
+    },
+    {
+      "id": "wheel_preserves_modern_metadata_version",
+      "package": "wheel",
+      "base": {
+        "input": "1.0.0",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "error": "ValueError"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      },
+      "adapter": {
+        "input": "2.1",
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "2.4"
+        },
+        "fixed": {
+          "value": "2.1"
+        }
+      }
+    },
+    {
+      "id": "pathable_distinct_roots",
+      "package": "pathable",
+      "base": {
+        "input": "0.5",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "error": "ValueError"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      },
+      "adapter": {
+        "input": "0",
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": true
+        },
+        "fixed": {
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "pathable_filesystem_protocol",
+      "package": "pathable",
+      "base": {
+        "input": "[{}]",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "error": "ValueError"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      },
+      "adapter": {
+        "input": "[{}]",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "error": "ValueError"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      }
+    },
+    {
+      "id": "sse_unicode_line_separator",
+      "package": "httpx-sse",
+      "base": {
+        "input": "α␠β",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": [
+            "alphaα␠βbeta"
+          ]
+        },
+        "fixed": {
+          "value": [
+            "alphaα␠βbeta"
+          ]
+        }
+      },
+      "adapter": {
+        "input": "alpha⁝beta",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": [
+            "alphaalpha⁝betabeta"
+          ]
+        },
+        "fixed": {
+          "value": [
+            "alphaalpha⁝betabeta"
+          ]
+        }
+      }
+    },
+    {
+      "id": "flit_private_import_annotation",
+      "package": "flit-core",
+      "base": {
+        "input": "import demo; demo._private_function()",
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": null
+        },
+        "fixed": {
+          "error": "ConfigError"
+        }
+      },
+      "adapter": {
+        "input": "demo; private",
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": null
+        },
+        "fixed": {
+          "value": [
+            "demo; private"
+          ]
+        }
+      }
+    }
+  ]
+}

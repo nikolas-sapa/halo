@@ -57,7 +57,7 @@ run:
   command: ""       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -108,7 +108,9 @@ finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "competition/witness_sft_pilot.yaml" # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  command: >-
+    python /workspace/scripts/training/sft.py /workspace/competition/witness_sft_pilot.yaml
+    --max_steps=12 --save_steps=12 --model_revision=fb3313d27dd71163eb24636a1845883489b542f2
   dataset: ""           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/package_witness.cjs" # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
@@ -119,7 +121,7 @@ finetune:
     node competition/package_witness.cjs python3.12
     "${WHEEL_CACHE:?Set the absolute wheel cache path}"
     --score-v3 --vllm --check-trigger
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_data: "competition/package_witness_v3_cases.cjs"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -164,7 +166,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts:
+  - "competition/witness_receipts/"
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
 limitations: "Twelve historical training examples and a small non-security holdout. Three greedy evaluations check repeatability of one checkpoint, not variation across training runs."

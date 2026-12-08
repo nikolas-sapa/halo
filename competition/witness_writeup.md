@@ -1,0 +1,48 @@
+# Package release witnesses with Ministral 3
+
+Team lead: @nikolas-sapa
+
+A release note can tell you what changed without giving you an input
+that demonstrates it. I tested whether a small Halo LoRA adapter
+helps Ministral 3 turn that description into a regression test input.
+The model returns one literal input. It does not write or execute a test.
+
+## Method
+
+I trained `mistralai/Ministral-3-8B-Instruct-2512-BF16` on 12 examples
+from earlier Python package changes. Each answer came from a positive
+control run against both pinned releases. A neutral control checks
+that the result is specific to the stated change. The final evaluation
+uses ten cases from six packages absent from training. Its grader
+checks the specified difference, not just any difference between releases.
+
+## Results
+
+Stock BF16 solved 1 of 10 cases. The historical-data adapter solved
+4 of 10 on each of three evaluation seeds. It gained cases in `wheel`,
+`pathable` and `flit-core`, and did not lose the case the base solved.
+Both arms used the same prompt, decoding settings and evaluator.
+Two earlier synthetic-data pilots fell short of the advancement rule.
+The three greedy repeats check one checkpoint, not three training
+runs. The holdout is too small to generalize to other packages.
+
+## Reproduction
+
+The [pilot protocol](witness_sft_pilot.md) gives the pinned model revision,
+training export, trainer arguments and evaluation command. Use the
+historical pilot and the `--v3` split. The evaluator checks controls
+before scoring each model. The manifest specifies the serving model,
+seed and absolute wheel cache path required by the evaluation command.
+
+## Third-party materials
+
+This work uses Halo for LoRA training, Mistral's Ministral 3 BF16 weights,
+vLLM for serving and pinned upstream Python package releases as the
+behavior reference. The training conversations are handwritten examples
+verified against those releases.
+
+## Platforms used
+
+Modal ran Halo training and the paired BF16 evaluation on an H100.
+The workstation had no NVIDIA GPU. I used bounded jobs and kept the
+training inputs, adapter checksum, and per-seed receipts for reproduction.
