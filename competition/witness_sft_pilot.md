@@ -394,9 +394,9 @@ behavior. Both versions of a row have the same literal answer.
 The exporter checks the positive and neutral controls and excludes
 packages reserved by the scored splits.
 
-The extra rows change both the text and the number of examples.
-A gain over the successor would establish a better training recipe.
-Isolating the effect of the explanations would require a control
-trained with the same number of repeated examples. Freeze a fresh
-package split before training and evaluate with the plain trigger
-prompt, which does not provide the neutral-example explanations.
+`--export-contrast-control-sft` repeats the 17 unmodified rows in
+the same order. This gives both training arms 34 rows with identical
+assistant targets at each position. Keep the base revision, seed and
+trainer settings fixed across arms. Freeze a fresh package split
+before training and evaluate with the plain trigger prompt. The model
+receives no neutral-example explanations at evaluation time.

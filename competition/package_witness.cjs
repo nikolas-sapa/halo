@@ -211,7 +211,9 @@ async function main() {
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportSuccessor = process.argv.includes("--export-successor-sft");
   const exportContrast = process.argv.includes("--export-contrast-sft");
-  const exportTraining = exportDevelopment || exportChallenger || exportSuccessor || exportContrast;
+  const exportContrastControl = process.argv.includes("--export-contrast-control-sft");
+  const expandedTraining = exportSuccessor || exportContrast || exportContrastControl;
+  const exportTraining = exportDevelopment || exportChallenger || expandedTraining;
   const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls || v4Controls || v5Controls || v6Controls;
   const scoreGate = process.argv.includes("--score-gate");
@@ -230,7 +232,8 @@ async function main() {
   const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     v6Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6,
-    exportDevelopment, exportChallenger, exportSuccessor, exportContrast, promptDevelopment].filter(Boolean).length > 1) {
+    exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
+    promptDevelopment].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut
@@ -247,8 +250,8 @@ async function main() {
   }
   const developmentCases = [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases];
   const trainingAdditions = [
-    ...(exportChallenger || exportSuccessor || exportContrast ? challengerCases : []),
-    ...(exportSuccessor || exportContrast ? successorCases : []),
+    ...(exportChallenger || expandedTraining ? challengerCases : []),
+    ...(expandedTraining ? successorCases : []),
   ];
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
@@ -380,7 +383,8 @@ async function main() {
   if (exportTraining) {
     const rows = [...trainingRows, ...contrastRows];
     assert.equal(new Set(rows.map(({ messages }) => messages[0].content)).size, rows.length);
-    for (const row of rows) process.stdout.write(`${JSON.stringify(row)}\n`);
+    const exportRows = exportContrastControl ? [...rows, ...trainingRows] : rows;
+    for (const row of exportRows) process.stdout.write(`${JSON.stringify(row)}\n`);
   }
 }
 
