@@ -235,3 +235,20 @@ For each submission evaluation, set `MODEL_NAME` to the served model
 and `EVAL_SEED` to the requested seed. Use the single-model command
 above with `--score-v3` in place of `--score-final`. Save the complete
 receipt from each arm, including invalid outputs.
+
+## Challenger experiment
+
+Keep the submission candidate and its scored holdout unchanged. The
+challenger export starts with the exact 12 historical training rows
+and adds examples from verified development releases. Run it with
+`--export-challenger-sft` in place of `--export-development-sft`.
+
+Before training or live scoring, freeze ten new cases across at least
+six packages. Exclude packages from all earlier scored splits and the
+challenger training source. Compare stock BF16, the historical adapter,
+and the challenger with the same pinned base, prompt, seed, one-input
+budget and grader. Report all gains and losses versus the historical
+adapter. Prefer the challenger only if it gains at least two cases
+overall, gains in at least two packages and loses no cases the
+historical adapter solves. If both adapters solve every case, use a
+fresh, harder split to tell them apart.

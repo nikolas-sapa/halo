@@ -5,6 +5,7 @@ const gateCases = require("./package_witness_gate_cases.cjs");
 const finalCases = require("./package_witness_final_cases.cjs");
 const v2Cases = require("./package_witness_v2_cases.cjs");
 const v3Cases = require("./package_witness_v3_cases.cjs");
+const challengerCases = require("./package_witness_challenger_cases.cjs");
 const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -194,7 +195,9 @@ async function main() {
   const finalControls = process.argv.includes("--final-controls");
   const v2Controls = process.argv.includes("--v2-controls");
   const v3Controls = process.argv.includes("--v3-controls");
-  const exportTraining = process.argv.includes("--export-development-sft");
+  const exportDevelopment = process.argv.includes("--export-development-sft");
+  const exportChallenger = process.argv.includes("--export-challenger-sft");
+  const exportTraining = exportDevelopment || exportChallenger;
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
@@ -205,7 +208,7 @@ async function main() {
   const v3Split = v3Controls || scoreV3;
   const scoreHeldOut = scoreFinal || scoreV2 || scoreV3;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls,
-    scoreGate, scoreFinal, scoreV2, scoreV3, exportTraining].filter(Boolean).length > 1) {
+    scoreGate, scoreFinal, scoreV2, scoreV3, exportDevelopment, exportChallenger].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut;
@@ -219,7 +222,8 @@ async function main() {
   if (numpyTags && (numpyTags.length !== 2 || numpyTags.some((tag) => !/^[a-z0-9_.]+-[a-z0-9_.]+-[a-z0-9_.]+$/.test(tag)))) {
     throw new Error("WITNESS_NUMPY_WHEEL_TAGS requires two comma-separated wheel tags in old,fixed order");
   }
-  const selected = exportTraining ? [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases]
+  const selected = exportTraining ? [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases,
+    ...(exportChallenger ? challengerCases : [])]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases
     : gateControls || scoreGate ? gateCases
@@ -274,6 +278,9 @@ async function main() {
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
     if (exportTraining) {
+      if (exportChallenger && challengerCases.includes(job)) {
+        assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
+      }
       const rule = `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.`;
       trainingRows.push({ messages: [
         { role: "user", content: triggerPrompt({ ...job, rule }).join("\n") },
