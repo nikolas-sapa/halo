@@ -194,7 +194,7 @@ node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" \
 The third holdout has ten cases across six packages absent from the
 training export and the earlier splits. On macOS, every positive
 control reproduced its release change and each neutral control
-returned the same result on both releases. The split is unscored.
+returned the same result on both releases.
 
 Use the 12 exported conversations as `witness_train.jsonl` in a
 fresh scratch directory. Start from the same pinned BF16 base, not
@@ -210,10 +210,27 @@ H100 80 GB without dropping rows. The trainer reported mean loss
 of 1.014 and 604 unmasked output tokens. The saved `checkpoint-12`
 reloaded in PEFT against the pinned BF16 base. The checkpoint archive
 has SHA-256 `54a79e38cb0e68806c749dbf602cf3eb243a5c414a90375ab10b1045b61c43ee`.
-No task gain has been measured for this checkpoint.
 
 Use `--v3` in the paired command. Keep seed 42, the single-call
 trigger prompt and the same vLLM settings. The evaluator checks
 all Linux controls before inference. Advance only with at least
 two net gains overall and gains in at least two packages. Do not
 change the recipe or the decision rule after scoring the holdout.
+
+### Historical comparison result
+
+Stock BF16 solved 1 of 10 cases; `checkpoint-12` solved 4 of 10.
+Both ran on one Modal H100 with vLLM 0.32.0, a 4096-token context,
+greedy decoding and seed 42. All ten Linux control pairs passed.
+The adapter gained `wheel_preserves_modern_metadata_version`,
+`pathable_distinct_roots` and `flit_private_import_annotation`. It
+lost none of the cases the base solved.
+
+The checkpoint passed the project threshold and advances to the
+three-seed submission check. This result is from one small split
+and one paired run.
+
+For each submission evaluation, set `MODEL_NAME` to the served model
+and `EVAL_SEED` to the requested seed. Use the single-model command
+above with `--score-v3` in place of `--score-final`. Save the complete
+receipt from each arm, including invalid outputs.

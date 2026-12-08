@@ -17,15 +17,15 @@ update this file in the same commit as the manifest, and state no number here th
 
 Given a described change between two Python package releases, Ministral 3 proposes
 one literal input. The evaluator passes that input to both pinned releases and
-checks for the specified behavior change. The Halo LoRA recipe uses synthetic
-rule changes for training and holds out the package cases for evaluation.
+checks for the specified behavior change. The candidate Halo LoRA adapter
+trains on verified historical changes from development packages. The
+evaluation uses different packages.
 
 ## Result
 
-Both paired BF16 pilots fell short of the advancement threshold.
-See the [frozen comparison result](witness_sft_pilot.md#frozen-comparison-result)
-and the [second comparison result](witness_sft_pilot.md#second-comparison-result)
-for the gains and regressions. This draft is not a final submission.
+The two synthetic-data pilots fell short of the advancement threshold.
+The [historical-data pilot](witness_sft_pilot.md#historical-comparison-result)
+passed it. The submission evaluation is pending.
 
 ## How to reproduce
 
@@ -41,8 +41,8 @@ for the gains and regressions. This draft is not a final submission.
 
 ## Limits
 
-The training data is synthetic, and the final split covers a small set of
-non-security package changes. This draft does not claim a training gain.
+The candidate uses 12 training examples and a small holdout of non-security
+package changes. One paired run does not establish a general training gain.
 
 ## Acknowledgment
 

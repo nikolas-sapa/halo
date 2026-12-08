@@ -34,7 +34,7 @@ partner_tracks: []
 title: "Package release witnesses with Ministral 3"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Tests whether Halo LoRA training on synthetic rule changes helps Ministral 3 propose literal regression inputs for unseen Python package releases."
+description: "Tests whether Halo LoRA training on verified historical changes helps Ministral 3 propose literal regression inputs for unseen Python package releases."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -107,9 +107,15 @@ finetune:
   recipe: "competition/witness_sft_pilot.yaml" # path of the Halo config you trained with
   command: ""           # the training command you ran. Its seed goes in result.seed.
   dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "competition/witness_sft_data.py" # path of the code that generated it
+  dataset_code: "competition/package_witness.cjs" # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_command: >-
+    MINISTRAL_LOOPBACK_URL=http://127.0.0.1:19833
+    WITNESS_MODEL="${MODEL_NAME:?Set the served model name}"
+    WITNESS_SEED="${EVAL_SEED:?Set the evaluation seed}"
+    node competition/package_witness.cjs python3.12
+    "${WHEEL_CACHE:?Set the absolute wheel cache path}"
+    --score-v3 --vllm --check-trigger
   eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -158,7 +164,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: "Synthetic training data and small held-out splits of non-security package changes. Neither paired BF16 pilot met the advancement threshold."
+limitations: "Twelve historical training examples and a small non-security holdout. The historical-data pilot passed the internal threshold in one paired run; submission repeats are pending."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
