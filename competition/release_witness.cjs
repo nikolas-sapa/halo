@@ -75,17 +75,35 @@ async function requestJson(url, prompt, properties, maxTokens, inference) {
   }
 }
 
+function witnessPrompt(job) {
+  return [
+    "Propose one input to a Python API that exposes this historical behavior change.",
+    "The input must exercise the stated change, not another version difference.",
+    job.rule,
+  ];
+}
+
+function appendTriggerPrompt(prompt) {
+  prompt.push(
+    "Before choosing the input, identify every trigger condition and build the smallest input that satisfies them together.",
+    "Check that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.",
+  );
+}
+
+function triggerPrompt(job) {
+  const prompt = witnessPrompt(job);
+  appendTriggerPrompt(prompt);
+  prompt.push(`Return JSON whose only key is ${job.field}.`);
+  return prompt;
+}
+
 async function propose(url, job, {
   checkTrigger = false, checklist = false, literal = false, model = "local", seed = 42, vllm = false,
 } = {}) {
   const inference = { model, seed, vllm };
   const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
     : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
-  const prompt = [
-    "Propose one input to a Python API that exposes this historical behavior change.",
-    "The input must exercise the stated change, not another version difference.",
-    job.rule,
-  ];
+  const prompt = witnessPrompt(job);
   if (literal) prompt.push(
     "The harness extracts your JSON value and passes it unchanged as API data. It never evaluates source code.",
     'Example: if a harness calls a parser on your text and needs an INI header, return {"text":"[sample]"}; do not return {"text":"parse(\'[sample]\')"} or explain the parser.',
@@ -106,10 +124,7 @@ async function propose(url, job, {
     prompt.push(`Candidate checklist: ${JSON.stringify(conditions)}`);
     prompt.push("Check the checklist against the original description, then construct one literal API input.");
   } else if (checkTrigger) {
-    prompt.push(
-      "Before choosing the input, identify every trigger condition and build the smallest input that satisfies them together.",
-      "Check that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.",
-    );
+    appendTriggerPrompt(prompt);
   }
   prompt.push(`Return JSON whose only key is ${job.field}.`);
   return (await requestJson(url, prompt, { [job.field]: fieldSpec }, 150, inference))?.[job.field] ?? null;
@@ -161,4 +176,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { propose, valid };
+module.exports = { propose, triggerPrompt, valid };

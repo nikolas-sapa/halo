@@ -5,7 +5,7 @@ const gateCases = require("./package_witness_gate_cases.cjs");
 const finalCases = require("./package_witness_final_cases.cjs");
 const v2Cases = require("./package_witness_v2_cases.cjs");
 const path = require("node:path");
-const { propose, valid } = require("./release_witness.cjs");
+const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
 
 const cases = [
@@ -192,6 +192,7 @@ async function main() {
   const gateControls = process.argv.includes("--gate-controls");
   const finalControls = process.argv.includes("--final-controls");
   const v2Controls = process.argv.includes("--v2-controls");
+  const exportTraining = process.argv.includes("--export-development-sft");
   const controlsOnly = gateControls || finalControls || v2Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
@@ -199,7 +200,8 @@ async function main() {
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
   const scoreHeldOut = scoreFinal || scoreV2;
-  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, scoreGate, scoreFinal, scoreV2].filter(Boolean).length > 1) {
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls,
+    scoreGate, scoreFinal, scoreV2, exportTraining].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut;
@@ -213,7 +215,8 @@ async function main() {
   if (numpyTags && (numpyTags.length !== 2 || numpyTags.some((tag) => !/^[a-z0-9_.]+-[a-z0-9_.]+-[a-z0-9_.]+$/.test(tag)))) {
     throw new Error("WITNESS_NUMPY_WHEEL_TAGS requires two comma-separated wheel tags in old,fixed order");
   }
-  const selected = finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
+  const selected = exportTraining ? [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases]
+    : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
@@ -226,6 +229,9 @@ async function main() {
   const seed = Number(rawSeed);
   if (!/^\d+$/.test(rawSeed) || !Number.isSafeInteger(seed)) throw new Error("WITNESS_SEED must be a nonnegative safe integer");
   if (controlsOnly && (model || saved)) throw new Error("Controls run before model scoring");
+  if (exportTraining && (model || saved || vllm || checkTrigger || checklist || literal)) {
+    throw new Error("Development SFT export only accepts local release controls");
+  }
   if (scoreHeldOut && !(saved || (vllm && checkTrigger && !literal))) {
     throw new Error("Final scoring requires saved proposals or vLLM with the frozen trigger prompt");
   }
@@ -239,6 +245,11 @@ async function main() {
   if (saved && (!proposals || typeof proposals !== "object" || Array.isArray(proposals)
     || Object.keys(proposals).length !== selected.length || selected.some(({ id }) => !Object.hasOwn(proposals, id)))) {
     throw new Error("Supply exactly one saved proposal per selected case");
+  }
+  const trainingRows = [];
+  if (exportTraining) {
+    const reserved = new Set([...gateCases, ...finalCases, ...v2Cases].map(({ pkg }) => pkg));
+    assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
   for (const job of selected) {
     const score = (input) => {
@@ -254,6 +265,14 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
+    if (exportTraining) {
+      const rule = `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.`;
+      trainingRows.push({ messages: [
+        { role: "user", content: triggerPrompt({ ...job, rule }).join("\n") },
+        { role: "assistant", content: JSON.stringify({ [job.field]: job.positive }) },
+      ] });
+      continue;
+    }
     if (finalSplit || v2Split) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     if (controlsOnly) {
       process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
@@ -269,6 +288,10 @@ async function main() {
       positive, neutral, baseline: score(baseline),
       ...(useSeed ? { composed, composition: score(composed) } : {}),
       input, model: model || proposals ? score(input) : null })}\n`);
+  }
+  if (exportTraining) {
+    assert.equal(new Set(trainingRows.map(({ messages }) => messages[0].content)).size, trainingRows.length);
+    for (const row of trainingRows) process.stdout.write(`${JSON.stringify(row)}\n`);
   }
 }
 

@@ -154,7 +154,7 @@ Run in a fresh scratch directory with the same pinned model revision.
 The second pilot completed all 32 steps on one Modal H100 80 GB.
 The trainer reported mean training loss of 0.7609 and 1,512 unmasked
 output tokens. `checkpoint-32` reloaded in PEFT against the same
-pinned BF16 base. The reserved cases have not been scored.
+pinned BF16 base.
 
 `--v2-controls` checks ten reserved cases from six packages absent
 from the earlier splits. All ten control pairs passed on macOS.
@@ -165,3 +165,29 @@ vLLM settings and seed as the first pilot. Advance only if the new
 adapter solves at least two more cases than the BF16 base, with gains
 in at least two packages. Do not use the first split to select the
 checkpoint or the new split to change the recipe.
+
+### Second comparison result
+
+Stock BF16 and `checkpoint-32` each solved 2 of 10 cases in one
+paired run on a Modal H100. vLLM 0.32.0 served both from the pinned
+base with a 4096-token context limit, greedy decoding and seed 42.
+All ten Linux control pairs passed.
+
+The adapter solved `tomli_inline_table_comma`, which the base missed,
+and lost `jsonpatch_pointer_equality`, which the base solved. Both
+solved `jsonpatch_number_key_diff`. The adapter did not advance;
+no three-seed submission evaluation was run.
+
+The two pilots do not establish that synthetic examples improve
+witness generation on real releases. The development export produces
+12 conversations from verified historical controls, using the same
+trigger prompt as the paired evaluations. It rejects any package
+from the screening split or either scored holdout.
+
+```bash
+node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" \
+  --export-development-sft
+```
+
+The export has not been used for training. Reserve new packages for
+any final claim.

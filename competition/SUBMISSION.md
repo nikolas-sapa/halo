@@ -22,9 +22,10 @@ rule changes for training and holds out the package cases for evaluation.
 
 ## Result
 
-The paired BF16 pilot fell short of its advancement threshold.
+Both paired BF16 pilots fell short of the advancement threshold.
 See the [frozen comparison result](witness_sft_pilot.md#frozen-comparison-result)
-for all gains and regressions. This draft is not a final submission.
+and the [second comparison result](witness_sft_pilot.md#second-comparison-result)
+for the gains and regressions. This draft is not a final submission.
 
 ## How to reproduce
 
