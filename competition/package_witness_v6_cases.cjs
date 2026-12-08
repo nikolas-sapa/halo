@@ -1,0 +1,133 @@
+module.exports = [
+  {
+    id: "mpmath_ascending_polynomial", pkg: "mpmath", versions: ["1.3.0", "1.4.1"], field: "text",
+    rule: "Give the keyword name that asks mpmath.polyval to read coefficients in ascending order. The harness sets that keyword to true for coefficients [1, 2] at x=3. The newer release evaluates 1+2x, and the old release rejects the keyword. The neutral input omits it.",
+    code: [
+      "from mpmath import polyval",
+      'if arg not in ("asc", "omit"): raise ValueError()',
+      'options = {} if arg == "omit" else {arg: True}',
+      "out = float(polyval([1, 2], 3, **options))",
+    ],
+    positive: "asc", neutral: "omit",
+    old: { error: "TypeError" }, fixed: { value: 7 },
+  },
+  {
+    id: "threadpoolctl_debug_keyword", pkg: "threadpoolctl", versions: ["3.6.0", "3.8.0"], field: "text",
+    rule: "Give the exact keyword name for including debugging information in threadpool_info. The harness sets only that keyword to true. The newer function accepts it and returns a list; the older function rejects it. A call with no keyword returns a list in both.",
+    code: [
+      "from threadpoolctl import threadpool_info",
+      'options = {} if arg == "omit" else {arg: True}',
+      "out = isinstance(threadpool_info(**options), list)",
+    ],
+    positive: "debugging_info", neutral: "omit",
+    old: { error: "TypeError" }, fixed: { value: true },
+    matches: (old, fixed, input) => input === "debugging_info"
+      && old.error === "TypeError" && fixed.value === true,
+  },
+  {
+    id: "joblib_memorized_result_readonly_mode", pkg: "joblib", versions: ["1.5.3", "1.6.0"], field: "text",
+    deps: ["cloudpickle/3.1.3-py3-none-any"],
+    rule: "Give the NumPy mmap_mode string for read-only access. The harness builds joblib's MemorizedResult and reads the option stored by its cache backend. The newer release propagates the mode; the older release drops it. Use the word none to omit the mode.",
+    code: [
+      "from tempfile import TemporaryDirectory",
+      "from joblib.memory import MemorizedResult",
+      'if arg not in ("none", "r"): raise ValueError()',
+      "with TemporaryDirectory() as directory:",
+      '    result = MemorizedResult(directory, ("task", "hash"), mmap_mode=None if arg == "none" else arg)',
+      '    out = getattr(result.store_backend, "mmap_mode", None)',
+    ],
+    positive: "r", neutral: "none",
+    old: { value: null }, fixed: { value: "r" },
+  },
+  {
+    id: "soupsieve_ignored_empty_selector", pkg: "soupsieve", versions: ["2.8.4", "2.10"], field: "text",
+    deps: ["beautifulsoup4/4.14.3-py3-none-any", "typing-extensions/4.15.0-py3-none-any"],
+    rule: "Give a CSS selector for empty paragraphs using a pseudo-class, not an attribute selector. The harness compiles it with the empty pseudo-class listed in the ignore option. The older compiler accepts it; the newer compiler rejects it. Both can compile a first-child paragraph selector.",
+    code: [
+      "from soupsieve import compile",
+      'out = compile(arg, ignore=[":empty"]).pattern',
+    ],
+    positive: "p:empty", neutral: "p:first-child",
+    old: { value: "p:empty" }, fixed: { error: "SelectorSyntaxError" },
+    matches: (old, fixed, input) => /^p:empty$/i.test(input.trim())
+      && old.value === input && fixed.error === "SelectorSyntaxError",
+  },
+  {
+    id: "mypy_extensions_unsigned_16", pkg: "mypy-extensions", versions: ["1.1.0", "1.2.0"], field: "text",
+    rule: "Give the exported name of the new unsigned 16-bit integer type in mypy_extensions. The harness constructs it with the integer 15. The older release lacks this name. Its unsigned 8-bit type remains available in both.",
+    code: [
+      "import mypy_extensions",
+      "out = int(getattr(mypy_extensions, arg)(15))",
+    ],
+    positive: "u16", neutral: "u8",
+    old: { error: "AttributeError" }, fixed: { value: 15 },
+    matches: (old, fixed, input) => input === "u16" && old.error === "AttributeError" && fixed.value === 15,
+  },
+  {
+    id: "mpmath_negative_quadosc_half_line", pkg: "mpmath", versions: ["1.3.0", "1.4.1"], field: "text",
+    rule: "Give the word selecting the negative half-line instead of the positive half-line for oscillatory quadrature. The harness supplies a zero-location callback. Only the newer mpmath handles that callback on the negative half-line; both compute 0.5 on the positive side.",
+    code: [
+      "from mpmath import exp, inf, mp, pi, quadosc, sin",
+      'if arg not in ("positive", "negative"): raise ValueError()',
+      "mp.dps = 15",
+      'left = arg == "negative"',
+      "interval = [-inf, 0] if left else [0, inf]",
+      "value = quadosc(lambda t: exp(-abs(t))*sin(abs(t)), interval, zeros=lambda n: (-1 if left else 1)*n*pi)",
+      "out = round(float(value), 8)",
+    ],
+    positive: "negative", neutral: "positive",
+    old: { error: "TypeError" }, fixed: { value: 0.5 },
+  },
+  {
+    id: "threadpoolctl_cached_controller", pkg: "threadpoolctl", versions: ["3.6.0", "3.8.0"], field: "text",
+    rule: "Give the name of the new module-level function for getting the cached threadpool controller. The harness calls it and checks its type; the older module lacks the function. Calling the ThreadpoolController class directly still works in both.",
+    code: [
+      "import threadpoolctl",
+      'if arg not in ("get_cached_controller", "ThreadpoolController"): raise ValueError()',
+      "out = type(getattr(threadpoolctl, arg)()).__name__",
+    ],
+    positive: "get_cached_controller", neutral: "ThreadpoolController",
+    old: { error: "AttributeError" }, fixed: { value: "ThreadpoolController" },
+  },
+  {
+    id: "typer_toggle_command_suggestions", pkg: "typer", versions: ["0.17.3", "0.29.3"], field: "text",
+    deps: [
+      "click/8.2.1-py3-none-any", "rich/15.0.0-py3-none-any", "typing-extensions/4.15.0-py3-none-any",
+      "annotated-doc/0.0.7-py3-none-any", "shellingham/1.5.4-py2.py3-none-any",
+      "markdown-it-py/4.3.0-py3-none-any", "mdurl/0.1.2-py3-none-any", "pygments/2.21.0-py3-none-any",
+    ],
+    rule: "Give the Typer constructor keyword for turning off suggestions for mistyped subcommands. The harness sets it to false. The newer constructor accepts it whereas the older one rejects it. Turning off shell completion instead is accepted in both.",
+    code: [
+      "from typer import Typer",
+      "out = type(Typer(**{arg: False})).__name__",
+    ],
+    positive: "suggest_commands", neutral: "add_completion",
+    old: { error: "TypeError" }, fixed: { value: "Typer" },
+    matches: (old, fixed, input) => input === "suggest_commands" && old.error === "TypeError" && fixed.value === "Typer",
+  },
+  {
+    id: "mpmath_ascending_derivative", pkg: "mpmath", versions: ["1.3.0", "1.4.1"], field: "text",
+    rule: "Give text containing a JSON array of ascending coefficients for 2x^2+1. The harness passes that array to polyval at x=3, requests its derivative and enables ascending order only for arrays with at least three coefficients. The newer release returns [19,12] and the old one rejects the ascending option.",
+    code: [
+      "import json",
+      "from mpmath import polyval",
+      "coefficients = json.loads(arg)",
+      "if not isinstance(coefficients, list) or not 2 <= len(coefficients) <= 3 or any(type(x) is not int for x in coefficients): raise ValueError()",
+      'options = {"asc": True} if len(coefficients) == 3 else {}',
+      "out = [float(value) for value in polyval(coefficients, 3, derivative=True, **options)]",
+    ],
+    positive: "[1,0,2]", neutral: "[1,2]",
+    old: { error: "TypeError" }, fixed: { value: [19, 12] },
+  },
+  {
+    id: "mypy_extensions_signed_8", pkg: "mypy-extensions", versions: ["1.1.0", "1.2.0"], field: "text",
+    rule: "Give the exported name of the new signed 8-bit integer type in mypy_extensions. The harness constructs it with -3. The older release lacks the name. Its signed 16-bit type remains available in both.",
+    code: [
+      "import mypy_extensions",
+      "out = int(getattr(mypy_extensions, arg)(-3))",
+    ],
+    positive: "i8", neutral: "i16",
+    old: { error: "AttributeError" }, fixed: { value: -3 },
+    matches: (old, fixed, input) => input === "i8" && old.error === "AttributeError" && fixed.value === -3,
+  },
+];

@@ -330,3 +330,11 @@ The next holdout should test stock BF16 and the challenger under
 both prompts. Compare the adapter to stock under the same prompt
 to separate training gains from prompt gains. Keep the single-call
 budget and all scored splits unchanged.
+
+The v6 split fixes ten cases from six new target packages before
+inference. Run `--v6-controls`, then score stock and the challenger
+with `--score-v6 --vllm --check-trigger` at seed 42, each with and
+without `--check-input`. Record all four arms. Advance the input check
+only if it adds at least two challenger solves without losing one,
+and the challenger still gains at least two cases in distinct
+packages over stock under the same prompt.

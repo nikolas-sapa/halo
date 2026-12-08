@@ -9,6 +9,7 @@ const challengerCases = require("./package_witness_challenger_cases.cjs");
 const { successorCases } = challengerCases;
 const v4Cases = require("./package_witness_v4_cases.cjs");
 const v5Cases = require("./package_witness_v5_cases.cjs");
+const v6Cases = require("./package_witness_v6_cases.cjs");
 const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -201,26 +202,29 @@ async function main() {
   const v3Controls = process.argv.includes("--v3-controls");
   const v4Controls = process.argv.includes("--v4-controls");
   const v5Controls = process.argv.includes("--v5-controls");
+  const v6Controls = process.argv.includes("--v6-controls");
   const exportDevelopment = process.argv.includes("--export-development-sft");
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportSuccessor = process.argv.includes("--export-successor-sft");
   const exportTraining = exportDevelopment || exportChallenger || exportSuccessor;
   const promptDevelopment = process.argv.includes("--prompt-development");
-  const controlsOnly = gateControls || finalControls || v2Controls || v3Controls || v4Controls || v5Controls;
+  const controlsOnly = gateControls || finalControls || v2Controls || v3Controls || v4Controls || v5Controls || v6Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
   const scoreV3 = process.argv.includes("--score-v3");
   const scoreV4 = process.argv.includes("--score-v4");
   const scoreV5 = process.argv.includes("--score-v5");
+  const scoreV6 = process.argv.includes("--score-v6");
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
   const v3Split = v3Controls || scoreV3;
   const v4Split = v4Controls || scoreV4;
   const v5Split = v5Controls || scoreV5;
-  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5;
+  const v6Split = v6Controls || scoreV6;
+  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
-    scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5,
+    v6Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6,
     exportDevelopment, exportChallenger, exportSuccessor, promptDevelopment].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
@@ -245,7 +249,7 @@ async function main() {
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
-    : v5Split ? v5Cases : gateControls || scoreGate ? gateCases
+    : v5Split ? v5Cases : v6Split ? v6Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -257,7 +261,9 @@ async function main() {
   const seed = Number(rawSeed);
   if (!/^\d+$/.test(rawSeed) || !Number.isSafeInteger(seed)) throw new Error("WITNESS_SEED must be a nonnegative safe integer");
   if (controlsOnly && (model || saved)) throw new Error("Controls run before model scoring");
-  if (checkInput && !promptDevelopment) throw new Error("Input checks are limited to development scoring");
+  if (checkInput && !(promptDevelopment || (scoreV6 && vllm))) {
+    throw new Error("Input checks require live development or V6 scoring");
+  }
   if (promptDevelopment && !(vllm && checkTrigger && !literal)) {
     throw new Error("Prompt development requires live vLLM with the trigger prompt");
   }
@@ -281,6 +287,10 @@ async function main() {
     || new Set(v5Cases.map(({ id }) => id)).size !== v5Cases.length)) {
     throw new Error("V5 split is incomplete or has duplicate cases");
   }
+  if (scoreV6 && (v6Cases.length !== 10 || new Set(v6Cases.map(({ pkg }) => pkg)).size < 6
+    || new Set(v6Cases.map(({ id }) => id)).size !== v6Cases.length)) {
+    throw new Error("V6 split is incomplete or has duplicate cases");
+  }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
   }
@@ -292,11 +302,11 @@ async function main() {
   const trainingRows = [];
   const previousSplits = [...gateCases, ...finalCases, ...v2Cases, ...v3Cases];
   if (exportTraining) {
-    const reserved = new Set([...previousSplits, ...v4Cases, ...v5Cases].map(({ pkg }) => pkg));
+    const reserved = new Set([...previousSplits, ...v4Cases, ...v5Cases, ...v6Cases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
-  if (v4Split || v5Split) {
-    const used = new Set([...previousSplits, ...(v5Split ? v4Cases : []),
+  if (v4Split || v5Split || v6Split) {
+    const used = new Set([...previousSplits, ...(v5Split || v6Split ? v4Cases : []), ...(v6Split ? v5Cases : []),
       ...developmentCases, ...challengerCases, ...successorCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in holdout");
   }
@@ -325,7 +335,7 @@ async function main() {
       ] });
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Split || v5Split) {
+    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
