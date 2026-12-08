@@ -312,3 +312,21 @@ returned valid JSON with the wrong element types in the pytest case.
 Two extra structured training examples did not fix those failures.
 Keep both scored splits unchanged. Test input-format and trigger
 checks on development cases before spending on another training run.
+
+### Input format check
+
+An explicit input check raised stock BF16 from 4 to 8 solved cases
+out of 17 on the development set. Both arms ran on one Modal H100
+with vLLM, seed 42 and one call per case. The only change was a
+prompt asking the model to keep the required input format, change
+the neutral input and check any JSON encoded inside text.
+
+The check added four solves across packaging, TOMLKit, Rich and
+pathspec. It lost none. See the raw outputs in
+[`witness_prompt_receipts`](witness_prompt_receipts/). These cases
+were used for development, so this is not a held-out score.
+
+The next holdout should test stock BF16 and the challenger under
+both prompts. Compare the adapter to stock under the same prompt
+to separate training gains from prompt gains. Keep the single-call
+budget and all scored splits unchanged.

@@ -98,7 +98,8 @@ function triggerPrompt(job) {
 }
 
 async function propose(url, job, {
-  checkTrigger = false, checklist = false, literal = false, model = "local", seed = 42, vllm = false,
+  checkTrigger = false, checklist = false, literal = false, checkInput = false,
+  model = "local", seed = 42, vllm = false,
 } = {}) {
   const inference = { model, seed, vllm };
   const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
@@ -126,6 +127,11 @@ async function propose(url, job, {
   } else if (checkTrigger) {
     appendTriggerPrompt(prompt);
   }
+  if (checkInput) prompt.push(
+    "The neutral input shows the format but does not expose the change. Keep the required format and change what prevents it from triggering the stated behavior.",
+    "Before you answer, check the input's types, delimiters, and exact spellings against the description. If the description asks for JSON encoded as text, check that the text itself parses as JSON with the required element types.",
+    "Return one literal input only. Do not include markdown, a function call, or an expected result.",
+  );
   prompt.push(`Return JSON whose only key is ${job.field}.`);
   return (await requestJson(url, prompt, { [job.field]: fieldSpec }, 150, inference))?.[job.field] ?? null;
 }

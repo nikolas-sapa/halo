@@ -187,6 +187,7 @@ async function main() {
   const checkTrigger = process.argv.includes("--check-trigger");
   const checklist = process.argv.includes("--checklist");
   const literal = process.argv.includes("--literal");
+  const checkInput = process.argv.includes("--check-input");
   if (checkTrigger && checklist) throw new Error("Select only one prompt mode");
   const transfer = process.argv.includes("--transfer");
   const width = process.argv.includes("--width");
@@ -204,6 +205,7 @@ async function main() {
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportSuccessor = process.argv.includes("--export-successor-sft");
   const exportTraining = exportDevelopment || exportChallenger || exportSuccessor;
+  const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls || v4Controls || v5Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
@@ -219,10 +221,11 @@ async function main() {
   const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5,
-    exportDevelopment, exportChallenger, exportSuccessor].filter(Boolean).length > 1) {
+    exportDevelopment, exportChallenger, exportSuccessor, promptDevelopment].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
-  const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut;
+  const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut
+    || promptDevelopment;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
   const modelName = process.env.WITNESS_MODEL;
@@ -239,6 +242,7 @@ async function main() {
     ...(exportSuccessor ? successorCases : []),
   ];
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
+    : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
     : v5Split ? v5Cases : gateControls || scoreGate ? gateCases
@@ -253,6 +257,10 @@ async function main() {
   const seed = Number(rawSeed);
   if (!/^\d+$/.test(rawSeed) || !Number.isSafeInteger(seed)) throw new Error("WITNESS_SEED must be a nonnegative safe integer");
   if (controlsOnly && (model || saved)) throw new Error("Controls run before model scoring");
+  if (checkInput && !promptDevelopment) throw new Error("Input checks are limited to development scoring");
+  if (promptDevelopment && !(vllm && checkTrigger && !literal)) {
+    throw new Error("Prompt development requires live vLLM with the trigger prompt");
+  }
   if (exportTraining && (model || saved || vllm || checkTrigger || checklist || literal)) {
     throw new Error("Development SFT export only accepts local release controls");
   }
@@ -326,7 +334,7 @@ async function main() {
     }
     const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
     const input = model ? await propose(model, { ...job, rule }, {
-      checkTrigger, checklist, literal, model: modelName, seed, vllm,
+      checkTrigger, checklist, literal, checkInput, model: modelName, seed, vllm,
     }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
