@@ -297,3 +297,18 @@ passed locally. Run `--v5-controls` before inference, then use the
 single-model command with `--score-v5` and seed 42 for stock BF16,
 the challenger and the successor. Keep the decoding and input budget
 fixed. Claim 10 of 10 only if the untouched holdout supports it.
+
+### Successor comparison result
+
+At seed 42, stock BF16 solved 2 of 10 cases. The challenger and
+successor each solved the same 4 of 10, adding the unknown lexer and
+zero preferred width cases. All ten Linux control pairs passed.
+The successor did not improve on the challenger. The challenger's
+8 of 10 on v4 remains valid for that split, not as an estimate for v5.
+
+All three returned the neutral answer for the cloudpickle case and
+failed to supply several exact names or flags. The successor also
+returned valid JSON with the wrong element types in the pytest case.
+Two extra structured training examples did not fix those failures.
+Keep both scored splits unchanged. Test input-format and trigger
+checks on development cases before spending on another training run.
