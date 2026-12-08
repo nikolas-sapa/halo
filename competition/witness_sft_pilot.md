@@ -440,3 +440,17 @@ before training. Compare stock, the challenger and the expanded-data
 adapter with `--score-v8 --vllm --check-trigger` at seed 42. Keep
 the one-proposal budget. Apply the v7 advancement rule and repeat
 any qualifying comparison at seeds 43 and 44.
+
+### Expanded training result
+
+On v8, the expanded adapter solved 5 of 10 cases. The challenger
+solved 4 and stock BF16 solved 2. The expanded adapter kept all
+four challenger solves and added the HTTPX2 header-merge case.
+The three arms ran on one H100 at seed 42 after all ten control
+pairs passed. One additional solve did not meet the advancement
+rule, so the challenger stays in place and no repeats ran.
+
+Halo trained the expanded adapter for 12 finite steps on an H100.
+The adapter reloaded against the pinned BF16 base. The
+[`witness_v8_receipts`](witness_v8_receipts/) contain the training
+receipt, controls and per-case scoring outputs.
