@@ -508,3 +508,13 @@ The diagnostic ran on one H100 at seed 42. The selector saw the
 case description and candidates, but no evaluator results. The
 [`witness_candidate_receipts`](witness_candidate_receipts/) record
 the post-selection verdicts. Held-out scoring remains one call.
+
+### Training budget comparison
+
+Increasing the encoding recipe from 12 to 48 optimizer steps did
+not recover any development misses. Both adapters solved the
+same 13 of 17 cases. Five proposed inputs changed, but none
+changed a verdict. Both adapters trained on the same 27 rows
+and ran together on one H100 at seed 42 with the one-call prompt.
+The longer recipe did not advance to held-out scoring. See
+[`witness_budget_receipts`](witness_budget_receipts/).
