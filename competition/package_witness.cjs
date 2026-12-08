@@ -11,6 +11,7 @@ const v4Cases = require("./package_witness_v4_cases.cjs");
 const v5Cases = require("./package_witness_v5_cases.cjs");
 const v6Cases = require("./package_witness_v6_cases.cjs");
 const v7Cases = require("./package_witness_v7_cases.cjs");
+const v8Cases = require("./package_witness_v8_cases.cjs");
 const diverseCases = require("./package_witness_diverse_cases.cjs");
 const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
@@ -210,6 +211,7 @@ async function main() {
   const v5Controls = process.argv.includes("--v5-controls");
   const v6Controls = process.argv.includes("--v6-controls");
   const v7Controls = process.argv.includes("--v7-controls");
+  const v8Controls = process.argv.includes("--v8-controls");
   const exportDevelopment = process.argv.includes("--export-development-sft");
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportSuccessor = process.argv.includes("--export-successor-sft");
@@ -220,7 +222,7 @@ async function main() {
   const exportTraining = exportDevelopment || exportChallenger || expandedTraining;
   const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls
-    || v4Controls || v5Controls || v6Controls || v7Controls;
+    || v4Controls || v5Controls || v6Controls || v7Controls || v8Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
@@ -238,7 +240,7 @@ async function main() {
   const v7Split = v7Controls || scoreV7;
   const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6 || scoreV7;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
-    v6Controls, v7Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7,
+    v6Controls, v7Controls, v8Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
     exportDiverse, promptDevelopment].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
@@ -265,7 +267,7 @@ async function main() {
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
-    : v5Split ? v5Cases : v6Split ? v6Cases : v7Split ? v7Cases : gateControls || scoreGate ? gateCases
+    : v5Split ? v5Cases : v6Split ? v6Cases : v7Split ? v7Cases : v8Controls ? v8Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -327,16 +329,17 @@ async function main() {
   const contrastRows = [];
   const previousSplits = [...gateCases, ...finalCases, ...v2Cases, ...v3Cases];
   if (exportTraining) {
-    const reserved = new Set([...previousSplits, ...v4Cases, ...v5Cases, ...v6Cases, ...v7Cases].map(({ pkg }) => pkg));
+    const reserved = new Set([...previousSplits, ...v4Cases, ...v5Cases, ...v6Cases, ...v7Cases, ...v8Cases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
   if (exportContrast) {
     assert.deepEqual(Object.keys(neutralExplanations).sort(), selected.map(({ id }) => id).sort());
   }
-  if (v4Split || v5Split || v6Split || v7Split) {
+  if (v4Split || v5Split || v6Split || v7Split || v8Controls) {
     const used = new Set([...previousSplits,
-      ...(v5Split || v6Split || v7Split ? v4Cases : []),
-      ...(v6Split || v7Split ? v5Cases : []), ...(v7Split ? v6Cases : []),
+      ...(v5Split || v6Split || v7Split || v8Controls ? v4Cases : []),
+      ...(v6Split || v7Split || v8Controls ? v5Cases : []), ...(v7Split || v8Controls ? v6Cases : []),
+      ...(v8Controls ? v7Cases : []),
       ...developmentCases, ...challengerCases, ...successorCases, ...diverseCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in holdout");
   }
@@ -373,7 +376,7 @@ async function main() {
       }
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split) {
+    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split || v8Controls) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
