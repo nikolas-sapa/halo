@@ -89,4 +89,18 @@ module.exports = [
     positive: "2", neutral: "1",
     old: { value: true }, fixed: { value: false },
   },
+  {
+    id: "pathable_filesystem_protocol", pkg: "pathable", versions: ["0.4.4", "0.6.0"], field: "text",
+    rule: "Provide text encoding a JSON array containing a mode and a path, in that order. Use mode object to pass a BasePath instance to os.fspath, or mode string to pass the path directly. Choose the mode and path that make the new release return docs/index while the old release raises TypeError.",
+    code: [
+      "import json",
+      "from os import fspath",
+      "from pathable import BasePath",
+      "mode, name = json.loads(arg)",
+      'if mode not in ("object", "string") or not isinstance(name, str): raise ValueError()',
+      'out = fspath(BasePath(name) if mode == "object" else name)',
+    ],
+    positive: '["object","docs/index"]', neutral: '["string","docs/index"]',
+    old: { error: "TypeError" }, fixed: { value: "docs/index" },
+  },
 ];
