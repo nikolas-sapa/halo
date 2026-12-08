@@ -197,6 +197,7 @@ async function main() {
   const checkInput = process.argv.includes("--check-input");
   const includeApi = process.argv.includes("--api-context");
   const nativeJson = process.argv.includes("--native-json");
+  const literalEncoding = process.argv.includes("--literal-encoding");
   if (checkTrigger && checklist) throw new Error("Select only one prompt mode");
   const transfer = process.argv.includes("--transfer");
   const width = process.argv.includes("--width");
@@ -291,6 +292,9 @@ async function main() {
   if (includeApi && !promptDevelopment) throw new Error("API context is limited to development scoring");
   if (nativeJson && (!promptDevelopment || includeApi)) {
     throw new Error("Native JSON requires development scoring without API context");
+  }
+  if (literalEncoding && !(promptDevelopment && checkTrigger && checkInput && !nativeJson && !includeApi)) {
+    throw new Error("Literal encoding requires development scoring with trigger and input checks");
   }
   if (exportTraining && (model || saved || vllm || checkTrigger || checklist || literal)) {
     throw new Error("Development SFT export only accepts local release controls");
@@ -393,7 +397,7 @@ async function main() {
     const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
     const api = includeApi ? apiContext(python, cache, job) : undefined;
     const input = model ? await propose(model, { ...job, rule }, {
-      checkTrigger, checklist, literal, checkInput, api, nativeJson, model: modelName, seed, vllm,
+      checkTrigger, checklist, literal, checkInput, api, nativeJson, literalEncoding, model: modelName, seed, vllm,
     }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;

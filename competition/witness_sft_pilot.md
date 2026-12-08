@@ -464,3 +464,12 @@ Both comparisons used one H100, seed 42 and the input-check prompt.
 The checklist adds an inference call but still submits one input.
 Keep the held-out prompt unchanged. The four development outputs
 are in [`witness_checklist_receipts`](witness_checklist_receipts/).
+
+### Literal encoding result
+
+Examples of JSON escaping left stock BF16 at 8 of 17 development
+solves and the challenger at 13 of 17. Stock gained the document
+append case and lost the pathspec case. The challenger solved
+the same cases in both arms. All four arms used one H100, seed
+42 and one inference call per case. `--literal-encoding` remains
+development-only. See [`witness_literal_receipts`](witness_literal_receipts/).

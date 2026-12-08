@@ -99,7 +99,7 @@ function triggerPrompt(job) {
 
 async function propose(url, job, {
   checkTrigger = false, checklist = false, literal = false, checkInput = false,
-  api, nativeJson = false, model = "local", seed = 42, vllm = false,
+  api, nativeJson = false, literalEncoding = false, model = "local", seed = 42, vllm = false,
 } = {}) {
   const inference = { model, seed, vllm };
   const native = nativeJson ? job.native : null;
@@ -138,6 +138,11 @@ async function propose(url, job, {
     "Return one literal input only. Do not include markdown, a function call, or an expected result.",
   );
   if (native) prompt.push(`For this response, use the direct form instead of the text form described earlier. ${native.instruction}`);
+  if (literalEncoding && job.field === "text") prompt.push(
+    "Read your answer as the exact string after the outer JSON is decoded. An escape in the JSON can represent a real control character in the API input.",
+    String.raw`For example, {"text":"left\nright"} passes two lines, while {"text":"left\\nright"} passes the backslash and n as text.`,
+    String.raw`When the API input is itself JSON text, {"text":"[\"blue\"]"} passes an array as text when decoded once. Keep the inner brackets and double quotes.`,
+  );
   prompt.push(`Return JSON whose only key is ${field}.`);
   const value = (await requestJson(url, prompt, { [field]: fieldSpec }, 150, inference))?.[field] ?? null;
   return native && value !== null ? JSON.stringify(value) : value;
