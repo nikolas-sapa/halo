@@ -285,8 +285,8 @@ async function main() {
   if (checkInput && !(promptDevelopment || (scoreV6 && vllm))) {
     throw new Error("Input checks require live development or V6 scoring");
   }
-  if (promptDevelopment && !(vllm && checkTrigger && !literal)) {
-    throw new Error("Prompt development requires live vLLM with the trigger prompt");
+  if (promptDevelopment && !(vllm && (checkTrigger || checklist) && !literal)) {
+    throw new Error("Prompt development requires live vLLM with the trigger or checklist prompt");
   }
   if (includeApi && !promptDevelopment) throw new Error("API context is limited to development scoring");
   if (nativeJson && (!promptDevelopment || includeApi)) {

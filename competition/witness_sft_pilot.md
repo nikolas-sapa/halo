@@ -454,3 +454,13 @@ Halo trained the expanded adapter for 12 finite steps on an H100.
 The adapter reloaded against the pinned BF16 base. The
 [`witness_v8_receipts`](witness_v8_receipts/) contain the training
 receipt, controls and per-case scoring outputs.
+
+### Planning call result
+
+The checklist raised stock BF16 from 8 to 10 solves on the 17
+development cases. It gained five cases and lost three. The
+challenger solved the same 13 cases with or without the checklist.
+Both comparisons used one H100, seed 42 and the input-check prompt.
+The checklist adds an inference call but still submits one input.
+Keep the held-out prompt unchanged. The four development outputs
+are in [`witness_checklist_receipts`](witness_checklist_receipts/).
