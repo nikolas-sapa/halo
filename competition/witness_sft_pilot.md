@@ -259,3 +259,24 @@ including `--max_steps=12 --save_steps=12`. The `--v4-controls`
 preflight checks the ten reserved cases before running any of the
 three arms. For each arm use the single-model command with
 `--score-v4`, seed 42 and the corresponding served model name.
+
+### Challenger comparison result
+
+The challenger solved 8 of 10 cases. Stock BF16 and the historical
+adapter each solved the same 6 of 10. All three used one Modal H100
+with vLLM 0.32.0, the same pinned base, a 4096-token context, greedy
+decoding and seed 42. All ten Linux control pairs passed.
+
+The challenger gained `beartype_unrestricted_generator_hint` and
+`otel_truncated_bytes` without losing a case solved by the historical
+adapter. It passed the challenger threshold in this one run.
+It returned malformed nested JSON for `cyclopts_slice_token` and
+copied the neutral attribute name for `pyproject_hooks_warning_export`.
+Neither input distinguished the releases.
+
+The challenger finished 12 training steps on an H100, retained all
+15 examples, and reloaded in PEFT. The checkpoint archive has SHA-256
+`40eb8213511d3449fad58de2b74f202cdafc692e2d1ba744c731ae0bf1c84cba`.
+The three-repeat historical result remains the submission fallback.
+Do not use the v4 cases to train a successor or to verify a change
+in its prompt. Use development examples and a new package split.
