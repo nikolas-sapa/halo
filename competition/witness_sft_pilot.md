@@ -283,3 +283,17 @@ The challenger finished 12 training steps on an H100, retained all
 The three-repeat historical result remains the submission fallback.
 Do not use the v4 cases to train a successor or to verify a change
 in its prompt. Use development examples and a new package split.
+
+## Successor experiment
+
+The successor export adds two historical TOMLKit cases to the 15
+challenger examples. It preserves all earlier rows. Use
+`--export-successor-sft` and train from the same pinned BF16 base
+with `--max_steps=12 --save_steps=12`.
+
+The new holdout contains ten cases from six packages not scored or
+trained on in the preceding experiments. All ten control pairs
+passed locally. Run `--v5-controls` before inference, then use the
+single-model command with `--score-v5` and seed 42 for stock BF16,
+the challenger and the successor. Keep the decoding and input budget
+fixed. Claim 10 of 10 only if the untouched holdout supports it.

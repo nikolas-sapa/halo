@@ -210,13 +210,16 @@ async function main() {
   const scoreV2 = process.argv.includes("--score-v2");
   const scoreV3 = process.argv.includes("--score-v3");
   const scoreV4 = process.argv.includes("--score-v4");
+  const scoreV5 = process.argv.includes("--score-v5");
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
   const v3Split = v3Controls || scoreV3;
   const v4Split = v4Controls || scoreV4;
-  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4;
+  const v5Split = v5Controls || scoreV5;
+  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
-    scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, exportDevelopment, exportChallenger, exportSuccessor].filter(Boolean).length > 1) {
+    scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5,
+    exportDevelopment, exportChallenger, exportSuccessor].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut;
@@ -238,7 +241,7 @@ async function main() {
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
-    : v5Controls ? v5Cases : gateControls || scoreGate ? gateCases
+    : v5Split ? v5Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -266,6 +269,10 @@ async function main() {
     || new Set(v4Cases.map(({ id }) => id)).size !== v4Cases.length)) {
     throw new Error("V4 split is incomplete or has duplicate cases");
   }
+  if (scoreV5 && (v5Cases.length !== 10 || new Set(v5Cases.map(({ pkg }) => pkg)).size < 6
+    || new Set(v5Cases.map(({ id }) => id)).size !== v5Cases.length)) {
+    throw new Error("V5 split is incomplete or has duplicate cases");
+  }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
   }
@@ -280,8 +287,8 @@ async function main() {
     const reserved = new Set([...previousSplits, ...v4Cases, ...v5Cases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
-  if (v4Split || v5Controls) {
-    const used = new Set([...previousSplits, ...(v5Controls ? v4Cases : []),
+  if (v4Split || v5Split) {
+    const used = new Set([...previousSplits, ...(v5Split ? v4Cases : []),
       ...developmentCases, ...challengerCases, ...successorCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in holdout");
   }
@@ -310,7 +317,7 @@ async function main() {
       ] });
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Split || v5Controls) {
+    if (finalSplit || v2Split || v3Split || v4Split || v5Split) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
