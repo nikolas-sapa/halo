@@ -14,7 +14,7 @@ from earlier Python package changes. Each answer came from a positive
 control run against both pinned releases. A neutral control checks
 that the result is specific to the stated change. The final evaluation
 uses ten cases from six packages absent from training. Its grader
-checks the specified difference, not just any difference between releases.
+requires the specified difference between releases.
 
 ## Results
 
