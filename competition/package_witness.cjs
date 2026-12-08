@@ -15,7 +15,7 @@ const v8Cases = require("./package_witness_v8_cases.cjs");
 const diverseCases = require("./package_witness_diverse_cases.cjs");
 const { encodingRows } = require("./witness_encoding_cases.cjs");
 const path = require("node:path");
-const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
+const { propose, proposeCandidates, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
 const { apiContext } = require("./witness_api_context.cjs");
 const neutralExplanations = require("./witness_neutral_explanations.cjs");
@@ -199,6 +199,7 @@ async function main() {
   const includeApi = process.argv.includes("--api-context");
   const nativeJson = process.argv.includes("--native-json");
   const literalEncoding = process.argv.includes("--literal-encoding");
+  const candidateSelection = process.argv.includes("--candidate-selection");
   if (checkTrigger && checklist) throw new Error("Select only one prompt mode");
   const transfer = process.argv.includes("--transfer");
   const width = process.argv.includes("--width");
@@ -297,6 +298,9 @@ async function main() {
   }
   if (literalEncoding && !(promptDevelopment && checkTrigger && checkInput && !nativeJson && !includeApi)) {
     throw new Error("Literal encoding requires development scoring with trigger and input checks");
+  }
+  if (candidateSelection && !(promptDevelopment && checkTrigger && !checkInput && !nativeJson && !includeApi && !literalEncoding)) {
+    throw new Error("Candidate selection requires development scoring with only the trigger mode");
   }
   if (exportTraining && (model || saved || vllm || checkTrigger || checklist || literal)) {
     throw new Error("Development SFT export only accepts local release controls");
@@ -397,6 +401,14 @@ async function main() {
       continue;
     }
     const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
+    if (candidateSelection) {
+      const { candidates, index } = await proposeCandidates(model, { field: job.field, rule }, { model: modelName, seed, vllm });
+      const results = candidates.map((input) => ({ input, verdict: score(input) }));
+      const input = index === null ? null : candidates[index];
+      process.stdout.write(`${JSON.stringify({ id: job.id, positive, neutral, candidates: results,
+        selectedIndex: index, input, model: index === null ? score(null) : results[index].verdict })}\n`);
+      continue;
+    }
     const api = includeApi ? apiContext(python, cache, job) : undefined;
     const input = model ? await propose(model, { ...job, rule }, {
       checkTrigger, checklist, literal, checkInput, api, nativeJson, literalEncoding, model: modelName, seed, vllm,

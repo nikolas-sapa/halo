@@ -494,3 +494,17 @@ arms used one H100, seed 42 and the same one-call prompt.
 The six simulated rows did not recover any of the persistent
 misses, so the encoding adapter did not advance to held-out
 scoring. See [`witness_encoding_receipts`](witness_encoding_receipts/).
+
+### Candidate selection result
+
+The challenger solved 12 of 17 development cases when it generated
+up to three distinct inputs and picked one in a second call.
+Taking the first input would have solved 13. Checking every input
+afterward also found a working candidate on only 13 cases. The 47
+distinct inputs, counted per case, did not recover any of the four
+cases missed by the one-call challenger.
+
+The diagnostic ran on one H100 at seed 42. The selector saw the
+case description and candidates, but no evaluator results. The
+[`witness_candidate_receipts`](witness_candidate_receipts/) record
+the post-selection verdicts. Held-out scoring remains one call.

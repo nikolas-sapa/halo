@@ -97,6 +97,28 @@ function triggerPrompt(job) {
   return prompt;
 }
 
+async function proposeCandidates(url, job, inference) {
+  const member = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
+    : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
+  const generated = (await requestJson(url, [
+    ...witnessPrompt(job),
+    "Generate three distinct literal API inputs. Try different ways to satisfy all trigger conditions.",
+    "Each candidate must be data, not code or a predicted result. Return them in the candidates array, strongest first.",
+  ], { candidates: { type: "array", minItems: 3, maxItems: 3, items: member } }, 500, inference))?.candidates;
+  if (!Array.isArray(generated) || generated.length !== 3 || !generated.every((value) => valid(job, value))) {
+    return { candidates: [], index: null };
+  }
+  const candidates = [...new Map(generated.map((value) => [JSON.stringify(value), value])).values()];
+  const picked = (await requestJson(url, [
+    ...witnessPrompt(job),
+    "Choose the candidate that best satisfies every condition. Check literal characters, delimiters and value types.",
+    `Candidates in index order: ${JSON.stringify(candidates)}`,
+    "Return only the zero-based index in the index field. Do not rewrite the input.",
+  ], { index: { type: "integer", minimum: 0, maximum: candidates.length - 1 } }, 32, inference))?.index;
+  const index = Number.isInteger(picked) && picked >= 0 && picked < candidates.length ? picked : null;
+  return { candidates, index };
+}
+
 async function propose(url, job, {
   checkTrigger = false, checklist = false, literal = false, checkInput = false,
   api, nativeJson = false, literalEncoding = false, model = "local", seed = 42, vllm = false,
@@ -194,4 +216,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { propose, triggerPrompt, valid };
+module.exports = { propose, proposeCandidates, triggerPrompt, valid };
