@@ -355,3 +355,19 @@ API names or a callable signature from the pinned newer release
 helps. Give stock and the adapter the same context and do not use
 the old release, the controls or the expected outputs to select
 names. Report this as a separate API-assisted task if it advances.
+
+### API outline result
+
+The API outline did not raise either model's development score.
+Stock BF16 solved 8 of 17 with or without the outline, swapping
+the pathspec solve for the platformdirs solve. The challenger
+solved the same 13 cases under both conditions. The four arms used
+one H100, seed 42 and the input-check prompt.
+
+The outline extracts names and parameter names from the newer
+wheel without importing modules. It ranks those strings against
+the case description, without the neutral input or the verifier.
+The [`witness_api_receipts`](witness_api_receipts/) contain the
+exact outlines sent to the model. These cases informed training
+or prompt development, so the scores do not measure generalization.
+Keep API context off for held-out scoring.

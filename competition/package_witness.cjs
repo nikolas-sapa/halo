@@ -13,6 +13,7 @@ const v6Cases = require("./package_witness_v6_cases.cjs");
 const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
+const { apiContext } = require("./witness_api_context.cjs");
 
 const cases = [
   {
@@ -189,6 +190,7 @@ async function main() {
   const checklist = process.argv.includes("--checklist");
   const literal = process.argv.includes("--literal");
   const checkInput = process.argv.includes("--check-input");
+  const includeApi = process.argv.includes("--api-context");
   if (checkTrigger && checklist) throw new Error("Select only one prompt mode");
   const transfer = process.argv.includes("--transfer");
   const width = process.argv.includes("--width");
@@ -267,6 +269,7 @@ async function main() {
   if (promptDevelopment && !(vllm && checkTrigger && !literal)) {
     throw new Error("Prompt development requires live vLLM with the trigger prompt");
   }
+  if (includeApi && !promptDevelopment) throw new Error("API context is limited to development scoring");
   if (exportTraining && (model || saved || vllm || checkTrigger || checklist || literal)) {
     throw new Error("Development SFT export only accepts local release controls");
   }
@@ -343,14 +346,16 @@ async function main() {
       continue;
     }
     const rule = useSeed ? `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.` : job.rule;
+    const api = includeApi ? apiContext(python, cache, job) : undefined;
     const input = model ? await propose(model, { ...job, rule }, {
-      checkTrigger, checklist, literal, checkInput, model: modelName, seed, vllm,
+      checkTrigger, checklist, literal, checkInput, api, model: modelName, seed, vllm,
     }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
     process.stdout.write(`${JSON.stringify({ id: job.id, ...(scoreHeldOut ? { package: job.pkg } : {}),
       positive, neutral, baseline: score(baseline),
       ...(useSeed ? { composed, composition: score(composed) } : {}),
+      ...(includeApi ? { api } : {}),
       input, model: model || proposals ? score(input) : null })}\n`);
   }
   if (exportTraining) {

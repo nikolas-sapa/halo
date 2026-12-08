@@ -99,12 +99,13 @@ function triggerPrompt(job) {
 
 async function propose(url, job, {
   checkTrigger = false, checklist = false, literal = false, checkInput = false,
-  model = "local", seed = 42, vllm = false,
+  api, model = "local", seed = 42, vllm = false,
 } = {}) {
   const inference = { model, seed, vllm };
   const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
     : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
   const prompt = witnessPrompt(job);
+  if (api) prompt.push(`API names and parameter names from the newer release:\n${api}`);
   if (literal) prompt.push(
     "The harness extracts your JSON value and passes it unchanged as API data. It never evaluates source code.",
     'Example: if a harness calls a parser on your text and needs an INI header, return {"text":"[sample]"}; do not return {"text":"parse(\'[sample]\')"} or explain the parser.',
