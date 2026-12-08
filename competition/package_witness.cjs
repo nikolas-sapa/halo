@@ -6,6 +6,7 @@ const finalCases = require("./package_witness_final_cases.cjs");
 const v2Cases = require("./package_witness_v2_cases.cjs");
 const v3Cases = require("./package_witness_v3_cases.cjs");
 const challengerCases = require("./package_witness_challenger_cases.cjs");
+const v4Cases = require("./package_witness_v4_cases.cjs");
 const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -195,10 +196,11 @@ async function main() {
   const finalControls = process.argv.includes("--final-controls");
   const v2Controls = process.argv.includes("--v2-controls");
   const v3Controls = process.argv.includes("--v3-controls");
+  const v4Controls = process.argv.includes("--v4-controls");
   const exportDevelopment = process.argv.includes("--export-development-sft");
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportTraining = exportDevelopment || exportChallenger;
-  const controlsOnly = gateControls || finalControls || v2Controls || v3Controls;
+  const controlsOnly = gateControls || finalControls || v2Controls || v3Controls || v4Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
@@ -207,7 +209,7 @@ async function main() {
   const v2Split = v2Controls || scoreV2;
   const v3Split = v3Controls || scoreV3;
   const scoreHeldOut = scoreFinal || scoreV2 || scoreV3;
-  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls,
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls,
     scoreGate, scoreFinal, scoreV2, scoreV3, exportDevelopment, exportChallenger].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
@@ -222,10 +224,10 @@ async function main() {
   if (numpyTags && (numpyTags.length !== 2 || numpyTags.some((tag) => !/^[a-z0-9_.]+-[a-z0-9_.]+-[a-z0-9_.]+$/.test(tag)))) {
     throw new Error("WITNESS_NUMPY_WHEEL_TAGS requires two comma-separated wheel tags in old,fixed order");
   }
-  const selected = exportTraining ? [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases,
-    ...(exportChallenger ? challengerCases : [])]
+  const developmentCases = [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases];
+  const selected = exportTraining ? [...developmentCases, ...(exportChallenger ? challengerCases : [])]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
-    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases
+    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Controls ? v4Cases
     : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
@@ -259,9 +261,14 @@ async function main() {
     throw new Error("Supply exactly one saved proposal per selected case");
   }
   const trainingRows = [];
+  const previousSplits = [...gateCases, ...finalCases, ...v2Cases, ...v3Cases];
   if (exportTraining) {
-    const reserved = new Set([...gateCases, ...finalCases, ...v2Cases, ...v3Cases].map(({ pkg }) => pkg));
+    const reserved = new Set([...previousSplits, ...v4Cases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
+  }
+  if (v4Controls) {
+    const used = new Set([...previousSplits, ...developmentCases, ...challengerCases].map(({ pkg }) => pkg));
+    assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in challenger holdout");
   }
   for (const job of selected) {
     const score = (input) => {
@@ -288,7 +295,9 @@ async function main() {
       ] });
       continue;
     }
-    if (finalSplit || v2Split || v3Split) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
+    if (finalSplit || v2Split || v3Split || v4Controls) {
+      assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
+    }
     if (controlsOnly) {
       process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
       continue;
