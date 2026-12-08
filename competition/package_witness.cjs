@@ -13,6 +13,7 @@ const v6Cases = require("./package_witness_v6_cases.cjs");
 const v7Cases = require("./package_witness_v7_cases.cjs");
 const v8Cases = require("./package_witness_v8_cases.cjs");
 const diverseCases = require("./package_witness_diverse_cases.cjs");
+const { encodingRows } = require("./witness_encoding_cases.cjs");
 const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -220,7 +221,8 @@ async function main() {
   const exportContrast = process.argv.includes("--export-contrast-sft");
   const exportContrastControl = process.argv.includes("--export-contrast-control-sft");
   const exportDiverse = process.argv.includes("--export-diverse-sft");
-  const expandedTraining = exportSuccessor || exportContrast || exportContrastControl || exportDiverse;
+  const exportEncoding = process.argv.includes("--export-encoding-sft");
+  const expandedTraining = exportSuccessor || exportContrast || exportContrastControl || exportDiverse || exportEncoding;
   const exportTraining = exportDevelopment || exportChallenger || expandedTraining;
   const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls
@@ -246,7 +248,7 @@ async function main() {
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     v6Controls, v7Controls, v8Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7, scoreV8,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
-    exportDiverse, promptDevelopment].filter(Boolean).length > 1) {
+    exportDiverse, exportEncoding, promptDevelopment].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut
@@ -265,7 +267,7 @@ async function main() {
   const trainingAdditions = [
     ...(exportChallenger || expandedTraining ? challengerCases : []),
     ...(expandedTraining ? successorCases : []),
-    ...(exportDiverse ? diverseCases : []),
+    ...(exportDiverse || exportEncoding ? diverseCases : []),
   ];
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
@@ -409,7 +411,7 @@ async function main() {
       input, model: model || proposals ? score(input) : null })}\n`);
   }
   if (exportTraining) {
-    const rows = [...trainingRows, ...contrastRows];
+    const rows = [...trainingRows, ...contrastRows, ...(exportEncoding ? encodingRows(triggerPrompt) : [])];
     assert.equal(new Set(rows.map(({ messages }) => messages[0].content)).size, rows.length);
     const exportRows = exportContrastControl ? [...rows, ...trainingRows] : rows;
     for (const row of exportRows) process.stdout.write(`${JSON.stringify(row)}\n`);

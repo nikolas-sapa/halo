@@ -473,3 +473,17 @@ append case and lost the pathspec case. The challenger solved
 the same cases in both arms. All four arms used one H100, seed
 42 and one inference call per case. `--literal-encoding` remains
 development-only. See [`witness_literal_receipts`](witness_literal_receipts/).
+
+### Encoding training set
+
+`--export-encoding-sft` retains all 21 expanded training rows and
+adds six simulated API changes. Three require exact control
+characters. The other three require nested JSON with arrays,
+booleans or nulls. The export verifies the expected old and new
+results, checks that neutral inputs agree, and checks that the
+outer response JSON preserves the literal input.
+
+Compare the 27-row adapter against the 21-row adapter at the same
+12 optimizer steps on the 17 development cases. The comparison
+tests whether the extra rows help at a fixed step budget. A gain
+on development data is not a held-out result.
