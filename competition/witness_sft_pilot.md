@@ -518,3 +518,18 @@ changed a verdict. Both adapters trained on the same 27 rows
 and ran together on one H100 at seed 42 with the one-call prompt.
 The longer recipe did not advance to held-out scoring. See
 [`witness_budget_receipts`](witness_budget_receipts/).
+
+### Preference training comparison
+
+The preference adapter solved 12 of 17 development cases; the
+matched supervised adapter solved 13. Preference training lost
+the pathspec case and added no solves. Both adapters trained for
+12 steps on an H100 and ran on the same pinned BF16 base at seed
+42 with the one-call input check. Neither ran on a holdout.
+
+`--export-preference` builds 18 pairs from development cases.
+It skips controls that return an error or differ across releases.
+The supervised arm uses the same prompt and chosen completion
+without the rejected completion. The preference arm uses sigmoid
+DPO with an SFT loss in [`witness_preference.yaml`](witness_preference.yaml).
+See [`witness_preference_receipts`](witness_preference_receipts/).

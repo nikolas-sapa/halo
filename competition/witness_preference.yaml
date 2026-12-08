@@ -1,0 +1,27 @@
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false
+dataset:
+- ./witness_preferences.jsonl
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+beta: 0.1
+loss_type: [sigmoid, sft]
+max_steps: 12
+max_length: 768
+eval_strategy: "no"
+save_strategy: "steps"
+save_steps: 12
+save_total_limit: 1
+save_only_model: true
+output_dir: ./witness_checkpoint
+logging_steps: 1
+report_to: none
+seed: 42
