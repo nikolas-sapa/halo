@@ -400,3 +400,12 @@ assistant targets at each position. Keep the base revision, seed and
 trainer settings fixed across arms. Freeze a fresh package split
 before training and evaluate with the plain trigger prompt. The model
 receives no neutral-example explanations at evaluation time.
+
+The v7 holdout contains ten cases from six target packages and was
+checked before either arm trained. Compare stock, the challenger
+and both new adapters with `--score-v7 --vllm --check-trigger`.
+Use one proposal per case. Advance a new adapter only if it beats
+the challenger by at least two net solves and adds solves in at
+least two packages without regressions. Attribute a gain to the
+explanations only if that arm also beats the repetition control.
+Repeat a qualifying comparison at seeds 43 and 44.

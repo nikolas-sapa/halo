@@ -226,15 +226,17 @@ async function main() {
   const scoreV4 = process.argv.includes("--score-v4");
   const scoreV5 = process.argv.includes("--score-v5");
   const scoreV6 = process.argv.includes("--score-v6");
+  const scoreV7 = process.argv.includes("--score-v7");
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
   const v3Split = v3Controls || scoreV3;
   const v4Split = v4Controls || scoreV4;
   const v5Split = v5Controls || scoreV5;
   const v6Split = v6Controls || scoreV6;
-  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6;
+  const v7Split = v7Controls || scoreV7;
+  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6 || scoreV7;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
-    v6Controls, v7Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6,
+    v6Controls, v7Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
     promptDevelopment].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
@@ -260,7 +262,7 @@ async function main() {
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
-    : v5Split ? v5Cases : v6Split ? v6Cases : v7Controls ? v7Cases : gateControls || scoreGate ? gateCases
+    : v5Split ? v5Cases : v6Split ? v6Cases : v7Split ? v7Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -306,6 +308,10 @@ async function main() {
     || new Set(v6Cases.map(({ id }) => id)).size !== v6Cases.length)) {
     throw new Error("V6 split is incomplete or has duplicate cases");
   }
+  if (v7Split && (v7Cases.length !== 10 || new Set(v7Cases.map(({ pkg }) => pkg)).size < 6
+    || new Set(v7Cases.map(({ id }) => id)).size !== v7Cases.length)) {
+    throw new Error("V7 split is incomplete or has duplicate cases");
+  }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
   }
@@ -324,10 +330,10 @@ async function main() {
   if (exportContrast) {
     assert.deepEqual(Object.keys(neutralExplanations).sort(), selected.map(({ id }) => id).sort());
   }
-  if (v4Split || v5Split || v6Split || v7Controls) {
+  if (v4Split || v5Split || v6Split || v7Split) {
     const used = new Set([...previousSplits,
-      ...(v5Split || v6Split || v7Controls ? v4Cases : []),
-      ...(v6Split || v7Controls ? v5Cases : []), ...(v7Controls ? v6Cases : []),
+      ...(v5Split || v6Split || v7Split ? v4Cases : []),
+      ...(v6Split || v7Split ? v5Cases : []), ...(v7Split ? v6Cases : []),
       ...developmentCases, ...challengerCases, ...successorCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in holdout");
   }
@@ -364,7 +370,7 @@ async function main() {
       }
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Controls) {
+    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
