@@ -2,6 +2,10 @@ module.exports = [
   {
     id: "tomlkit_boolean_object", pkg: "tomlkit", versions: ["0.13.3", "0.15.1"], field: "text",
     rule: "Provide text encoding a JSON value to pass to tomlkit.boolean. Use the native boolean value for true, not a string. The newer helper preserves it; the old helper only recognized the string true.",
+    native: {
+      instruction: "Supply the JSON value directly, rather than encoding it as text.",
+      types: [{ type: "boolean" }, { type: "string" }],
+    },
     code: [
       "import json",
       "from tomlkit import boolean",
@@ -22,6 +26,10 @@ module.exports = [
   {
     id: "packaging_selected_extras", pkg: "packaging", versions: ["26.3", "26.4"], field: "text",
     rule: 'Provide text encoding the JSON value of extra. The harness evaluates extra == "foo-bar". Set extra to multiple selected names, including foo_bar and one unrelated name. The new evaluator normalizes and checks the selected names; the old one requires a single string.',
+    native: {
+      instruction: "Supply the JSON value of extra directly, rather than encoding it as text.",
+      types: [{ type: "string" }, { type: "array", items: { type: "string" } }],
+    },
     code: [
       "import json",
       "from packaging.markers import Marker",
@@ -38,6 +46,10 @@ module.exports.successorCases = [
   {
     id: "tomlkit_single_part_key", pkg: "tomlkit", versions: ["0.13.3", "0.15.1"], field: "text",
     rule: "Provide text encoding a JSON array whose sole element is the string alpha. The harness passes the array to tomlkit.key. The newer release builds a SingleKey for an array with one part; the older release builds a DottedKey. A plain string works as a SingleKey in both.",
+    native: {
+      instruction: "Supply the JSON value directly, rather than encoding it as text.",
+      types: [{ type: "string" }, { type: "array", items: { type: "string" } }],
+    },
     code: [
       "import json",
       "from tomlkit import key",

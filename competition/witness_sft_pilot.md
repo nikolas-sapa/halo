@@ -371,3 +371,17 @@ The [`witness_api_receipts`](witness_api_receipts/) contain the
 exact outlines sent to the model. These cases informed training
 or prompt development, so the scores do not measure generalization.
 Keep API context off for held-out scoring.
+
+### Nested JSON result
+
+The challenger solved the same 13 of 17 development cases with
+direct JSON and with JSON encoded as text. Both arms used one H100,
+seed 42 and the input-check prompt. Direct JSON applied to three
+cases; the remaining cases kept their original output format.
+
+The boolean case passed both ways. For the two array cases, the
+model returned a string, which was also an allowed type for the
+neutral input. A schema that accepts both types can prevent broken
+JSON, but it cannot choose the type that exercises the change.
+The [`witness_native_receipts`](witness_native_receipts/) preserve
+both arms. Keep the frozen scoring unchanged.

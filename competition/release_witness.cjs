@@ -99,10 +99,13 @@ function triggerPrompt(job) {
 
 async function propose(url, job, {
   checkTrigger = false, checklist = false, literal = false, checkInput = false,
-  api, model = "local", seed = 42, vllm = false,
+  api, nativeJson = false, model = "local", seed = 42, vllm = false,
 } = {}) {
   const inference = { model, seed, vllm };
-  const fieldSpec = job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
+  const native = nativeJson ? job.native : null;
+  const field = native ? "value" : job.field;
+  const fieldSpec = native ? { anyOf: native.types }
+    : job.field === "text" ? { type: "string", minLength: 1, maxLength: 120 }
     : { type: "array", minItems: 1, maxItems: 8, items: { type: "integer", minimum: -100, maximum: 100 } };
   const prompt = witnessPrompt(job);
   if (api) prompt.push(`API names and parameter names from the newer release:\n${api}`);
@@ -130,11 +133,14 @@ async function propose(url, job, {
   }
   if (checkInput) prompt.push(
     "The neutral input shows the format but does not expose the change. Keep the required format and change what prevents it from triggering the stated behavior.",
-    "Before you answer, check the input's types, delimiters, and exact spellings against the description. If the description asks for JSON encoded as text, check that the text itself parses as JSON with the required element types.",
+    native ? "Before you answer, check the JSON value's element types and exact spellings against the description."
+      : "Before you answer, check the input's types, delimiters, and exact spellings against the description. If the description asks for JSON encoded as text, check that the text itself parses as JSON with the required element types.",
     "Return one literal input only. Do not include markdown, a function call, or an expected result.",
   );
-  prompt.push(`Return JSON whose only key is ${job.field}.`);
-  return (await requestJson(url, prompt, { [job.field]: fieldSpec }, 150, inference))?.[job.field] ?? null;
+  if (native) prompt.push(`For this response, use the direct form instead of the text form described earlier. ${native.instruction}`);
+  prompt.push(`Return JSON whose only key is ${field}.`);
+  const value = (await requestJson(url, prompt, { [field]: fieldSpec }, 150, inference))?.[field] ?? null;
+  return native && value !== null ? JSON.stringify(value) : value;
 }
 
 function matches(job, old, fixed, input) {
