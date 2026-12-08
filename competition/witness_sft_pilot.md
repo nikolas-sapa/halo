@@ -142,3 +142,26 @@ The adapter gained `sentinel_default_repr`, `casablanca_offset` and
 threshold, so this checkpoint does not advance. No three-seed
 submission evaluation was run. Do not use this split to choose a
 replacement recipe.
+
+## Second pilot
+
+The second pilot uses `witness_sft_data_v2.py` to generate 128
+conversations across eight synthetic rule families. It keeps the
+original recipe and seed, with `--max_steps=32 --save_steps=32` so the
+run covers one pass over the larger dataset and saves one checkpoint.
+Run in a fresh scratch directory with the same pinned model revision.
+
+The second pilot completed all 32 steps on one Modal H100 80 GB.
+The trainer reported mean training loss of 0.7609 and 1,512 unmasked
+output tokens. `checkpoint-32` reloaded in PEFT against the same
+pinned BF16 base. The reserved cases have not been scored.
+
+`--v2-controls` checks ten reserved cases from six packages absent
+from the earlier splits. All ten control pairs passed on macOS.
+For a live comparison, use `--v2` in place of `--final` in the paired
+command. The runner checks all controls before requesting inference.
+The comparison uses the same greedy single-call trigger prompt,
+vLLM settings and seed as the first pilot. Advance only if the new
+adapter solves at least two more cases than the BF16 base, with gains
+in at least two packages. Do not use the first split to select the
+checkpoint or the new split to change the recipe.

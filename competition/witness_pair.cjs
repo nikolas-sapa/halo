@@ -3,10 +3,11 @@ const { spawnSync } = require("node:child_process");
 const { join } = require("node:path");
 
 const [, , python, wheelCache, base, adapter, split] = process.argv;
-const final = split === "--final";
+const v2 = split === "--v2";
+const final = split === "--final" || v2;
 if (!(process.argv.length === 6 || (process.argv.length === 7 && final))
   || !base?.trim() || !adapter?.trim() || base.trim() === adapter.trim()) {
-  throw new Error("Supply Python, wheel cache, distinct base and adapter names, and optionally --final");
+  throw new Error("Supply Python, wheel cache, distinct base and adapter names, and optionally --final or --v2");
 }
 if (!process.env.MINISTRAL_LOOPBACK_URL || process.env.WITNESS_PROPOSALS) {
   throw new Error("Paired scoring requires a live loopback endpoint and no saved proposals");
@@ -28,12 +29,12 @@ function run(flags, env) {
 const controlEnv = { ...process.env };
 delete controlEnv.MINISTRAL_LOOPBACK_URL;
 delete controlEnv.WITNESS_MODEL;
-const controls = final ? run(["--final-controls"], controlEnv) : null;
+const controls = final ? run([v2 ? "--v2-controls" : "--final-controls"], controlEnv) : null;
 if (final) {
   assert.equal(controls.length, 10);
-  assert.equal(new Set(controls.map((row) => row.package)).size, 7);
+  assert.equal(new Set(controls.map((row) => row.package)).size, v2 ? 6 : 7);
 }
-const flags = [final ? "--score-final" : "--score-gate", "--vllm", "--check-trigger"];
+const flags = [v2 ? "--score-v2" : final ? "--score-final" : "--score-gate", "--vllm", "--check-trigger"];
 const baseRows = run(flags, { ...process.env, WITNESS_MODEL: base });
 const adapterRows = run(flags, { ...process.env, WITNESS_MODEL: adapter });
 assert.ok(baseRows.length >= (final ? 10 : 12));
@@ -63,6 +64,7 @@ process.stdout.write(`${JSON.stringify({
   basePassed, adapterPassed,
   gains: gains.map(({ id }) => id),
   regressions: rows.filter((row) => row.base.detects && !row.adapter.detects).map(({ id }) => id),
+  ...(v2 ? { split: "v2" } : {}),
   ...(final ? { gainPackages, advances: adapterPassed - basePassed >= 2 && gainPackages.length >= 2 } : {}),
   rows,
 }, null, 2)}\n`);

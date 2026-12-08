@@ -3,6 +3,7 @@ const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 const gateCases = require("./package_witness_gate_cases.cjs");
 const finalCases = require("./package_witness_final_cases.cjs");
+const v2Cases = require("./package_witness_v2_cases.cjs");
 const path = require("node:path");
 const { propose, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -190,14 +191,18 @@ async function main() {
   const fresh = process.argv.includes("--fresh");
   const gateControls = process.argv.includes("--gate-controls");
   const finalControls = process.argv.includes("--final-controls");
-  const controlsOnly = gateControls || finalControls;
+  const v2Controls = process.argv.includes("--v2-controls");
+  const controlsOnly = gateControls || finalControls || v2Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
+  const scoreV2 = process.argv.includes("--score-v2");
   const finalSplit = finalControls || scoreFinal;
-  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, scoreGate, scoreFinal].filter(Boolean).length > 1) {
+  const v2Split = v2Controls || scoreV2;
+  const scoreHeldOut = scoreFinal || scoreV2;
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, scoreGate, scoreFinal, scoreV2].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
-  const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreFinal;
+  const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
   const modelName = process.env.WITNESS_MODEL;
@@ -209,7 +214,7 @@ async function main() {
     throw new Error("WITNESS_NUMPY_WHEEL_TAGS requires two comma-separated wheel tags in old,fixed order");
   }
   const selected = finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
-    ? { ...job, wheelTags: numpyTags } : job) : gateControls || scoreGate ? gateCases
+    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -221,8 +226,11 @@ async function main() {
   const seed = Number(rawSeed);
   if (!/^\d+$/.test(rawSeed) || !Number.isSafeInteger(seed)) throw new Error("WITNESS_SEED must be a nonnegative safe integer");
   if (controlsOnly && (model || saved)) throw new Error("Controls run before model scoring");
-  if (scoreFinal && !(saved || (vllm && checkTrigger && !literal))) {
+  if (scoreHeldOut && !(saved || (vllm && checkTrigger && !literal))) {
     throw new Error("Final scoring requires saved proposals or vLLM with the frozen trigger prompt");
+  }
+  if (scoreV2 && (v2Cases.length !== 10 || new Set(v2Cases.map(({ pkg }) => pkg)).size !== 6)) {
+    throw new Error("V2 split is incomplete");
   }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
@@ -246,7 +254,7 @@ async function main() {
     const neutral = score(job.neutral);
     assert.equal(neutral.valid, true);
     assert.equal(neutral.detects, false);
-    if (finalSplit) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
+    if (finalSplit || v2Split) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     if (controlsOnly) {
       process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
       continue;
@@ -257,7 +265,7 @@ async function main() {
     }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
-    process.stdout.write(`${JSON.stringify({ id: job.id, ...(scoreFinal ? { package: job.pkg } : {}),
+    process.stdout.write(`${JSON.stringify({ id: job.id, ...(scoreHeldOut ? { package: job.pkg } : {}),
       positive, neutral, baseline: score(baseline),
       ...(useSeed ? { composed, composition: score(composed) } : {}),
       input, model: model || proposals ? score(input) : null })}\n`);
