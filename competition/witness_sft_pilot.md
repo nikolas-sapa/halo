@@ -252,3 +252,10 @@ adapter. Prefer the challenger only if it gains at least two cases
 overall, gains in at least two packages and loses no cases the
 historical adapter solves. If both adapters solve every case, use a
 fresh, harder split to tell them apart.
+
+The challenger pilot uses all 15 exported rows and starts from the
+same BF16 revision. Its trainer arguments match the historical pilot,
+including `--max_steps=12 --save_steps=12`. The `--v4-controls`
+preflight checks the ten reserved cases before running any of the
+three arms. For each arm use the single-model command with
+`--score-v4`, seed 42 and the corresponding served model name.

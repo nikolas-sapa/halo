@@ -205,12 +205,14 @@ async function main() {
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
   const scoreV3 = process.argv.includes("--score-v3");
+  const scoreV4 = process.argv.includes("--score-v4");
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
   const v3Split = v3Controls || scoreV3;
-  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3;
+  const v4Split = v4Controls || scoreV4;
+  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls,
-    scoreGate, scoreFinal, scoreV2, scoreV3, exportDevelopment, exportChallenger].filter(Boolean).length > 1) {
+    scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, exportDevelopment, exportChallenger].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut;
@@ -227,7 +229,7 @@ async function main() {
   const developmentCases = [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases];
   const selected = exportTraining ? [...developmentCases, ...(exportChallenger ? challengerCases : [])]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
-    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Controls ? v4Cases
+    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
     : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
@@ -252,6 +254,10 @@ async function main() {
   if (scoreV3 && (v3Cases.length !== 10 || new Set(v3Cases.map(({ pkg }) => pkg)).size !== 6)) {
     throw new Error("V3 split is incomplete");
   }
+  if (scoreV4 && (v4Cases.length !== 10 || new Set(v4Cases.map(({ pkg }) => pkg)).size < 6
+    || new Set(v4Cases.map(({ id }) => id)).size !== v4Cases.length)) {
+    throw new Error("V4 split is incomplete or has duplicate cases");
+  }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
   }
@@ -266,7 +272,7 @@ async function main() {
     const reserved = new Set([...previousSplits, ...v4Cases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
-  if (v4Controls) {
+  if (v4Split) {
     const used = new Set([...previousSplits, ...developmentCases, ...challengerCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in challenger holdout");
   }
@@ -295,7 +301,7 @@ async function main() {
       ] });
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Controls) {
+    if (finalSplit || v2Split || v3Split || v4Split) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
