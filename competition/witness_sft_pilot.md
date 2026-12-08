@@ -385,3 +385,18 @@ neutral input. A schema that accepts both types can prevent broken
 JSON, but it cannot choose the type that exercises the change.
 The [`witness_native_receipts`](witness_native_receipts/) preserve
 both arms. Keep the frozen scoring unchanged.
+
+### Neutral-example explanations
+
+`--export-contrast-sft` emits the 17 successor rows followed by
+17 variants that explain why each neutral input misses the target
+behavior. Both versions of a row have the same literal answer.
+The exporter checks the positive and neutral controls and excludes
+packages reserved by the scored splits.
+
+The extra rows change both the text and the number of examples.
+A gain over the successor would establish a better training recipe.
+Isolating the effect of the explanations would require a control
+trained with the same number of repeated examples. Freeze a fresh
+package split before training and evaluate with the plain trigger
+prompt, which does not provide the neutral-example explanations.

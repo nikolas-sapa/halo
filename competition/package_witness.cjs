@@ -14,6 +14,7 @@ const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
 const { apiContext } = require("./witness_api_context.cjs");
+const neutralExplanations = require("./witness_neutral_explanations.cjs");
 
 const cases = [
   {
@@ -209,7 +210,8 @@ async function main() {
   const exportDevelopment = process.argv.includes("--export-development-sft");
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportSuccessor = process.argv.includes("--export-successor-sft");
-  const exportTraining = exportDevelopment || exportChallenger || exportSuccessor;
+  const exportContrast = process.argv.includes("--export-contrast-sft");
+  const exportTraining = exportDevelopment || exportChallenger || exportSuccessor || exportContrast;
   const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls || v4Controls || v5Controls || v6Controls;
   const scoreGate = process.argv.includes("--score-gate");
@@ -228,7 +230,7 @@ async function main() {
   const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     v6Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6,
-    exportDevelopment, exportChallenger, exportSuccessor, promptDevelopment].filter(Boolean).length > 1) {
+    exportDevelopment, exportChallenger, exportSuccessor, exportContrast, promptDevelopment].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut
@@ -245,8 +247,8 @@ async function main() {
   }
   const developmentCases = [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases];
   const trainingAdditions = [
-    ...(exportChallenger || exportSuccessor ? challengerCases : []),
-    ...(exportSuccessor ? successorCases : []),
+    ...(exportChallenger || exportSuccessor || exportContrast ? challengerCases : []),
+    ...(exportSuccessor || exportContrast ? successorCases : []),
   ];
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
@@ -307,10 +309,14 @@ async function main() {
     throw new Error("Supply exactly one saved proposal per selected case");
   }
   const trainingRows = [];
+  const contrastRows = [];
   const previousSplits = [...gateCases, ...finalCases, ...v2Cases, ...v3Cases];
   if (exportTraining) {
     const reserved = new Set([...previousSplits, ...v4Cases, ...v5Cases, ...v6Cases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
+  }
+  if (exportContrast) {
+    assert.deepEqual(Object.keys(neutralExplanations).sort(), selected.map(({ id }) => id).sort());
   }
   if (v4Split || v5Split || v6Split) {
     const used = new Set([...previousSplits, ...(v5Split || v6Split ? v4Cases : []), ...(v6Split ? v5Cases : []),
@@ -336,10 +342,18 @@ async function main() {
         assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
       }
       const rule = `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.`;
+      const completion = { role: "assistant", content: JSON.stringify({ [job.field]: job.positive }) };
       trainingRows.push({ messages: [
         { role: "user", content: triggerPrompt({ ...job, rule }).join("\n") },
-        { role: "assistant", content: JSON.stringify({ [job.field]: job.positive }) },
+        completion,
       ] });
+      if (exportContrast) {
+        const contrastRule = `${rule} The neutral input misses the requested change: ${neutralExplanations[job.id]}`;
+        contrastRows.push({ messages: [
+          { role: "user", content: triggerPrompt({ ...job, rule: contrastRule }).join("\n") },
+          completion,
+        ] });
+      }
       continue;
     }
     if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split) {
@@ -364,8 +378,9 @@ async function main() {
       input, model: model || proposals ? score(input) : null })}\n`);
   }
   if (exportTraining) {
-    assert.equal(new Set(trainingRows.map(({ messages }) => messages[0].content)).size, trainingRows.length);
-    for (const row of trainingRows) process.stdout.write(`${JSON.stringify(row)}\n`);
+    const rows = [...trainingRows, ...contrastRows];
+    assert.equal(new Set(rows.map(({ messages }) => messages[0].content)).size, rows.length);
+    for (const row of rows) process.stdout.write(`${JSON.stringify(row)}\n`);
   }
 }
 
