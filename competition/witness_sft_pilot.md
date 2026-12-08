@@ -205,6 +205,13 @@ If any rows are dropped, stop before evaluating the checkpoint.
 This tests the historical-data recipe as a whole; it does not
 isolate the effect of changing the data.
 
+The historical pilot completed all 12 optimizer steps on one Modal
+H100 80 GB without dropping rows. The trainer reported mean loss
+of 1.014 and 604 unmasked output tokens. The saved `checkpoint-12`
+reloaded in PEFT against the pinned BF16 base. The checkpoint archive
+has SHA-256 `54a79e38cb0e68806c749dbf602cf3eb243a5c414a90375ab10b1045b61c43ee`.
+No task gain has been measured for this checkpoint.
+
 Use `--v3` in the paired command. Keep seed 42, the single-call
 trigger prompt and the same vLLM settings. The evaluator checks
 all Linux controls before inference. Advance only with at least
