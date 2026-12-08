@@ -103,4 +103,34 @@ module.exports = [
     positive: '["object","docs/index"]', neutral: '["string","docs/index"]',
     old: { error: "TypeError" }, fixed: { value: "docs/index" },
   },
+  {
+    id: "sse_unicode_line_separator", pkg: "httpx-sse", versions: ["0.4.1", "0.4.3"], field: "text",
+    deps: [
+      "httpx/0.28.1-py3-none-any", "httpcore/1.0.9-py3-none-any", "anyio/4.13.0-py3-none-any",
+      "certifi/2026.6.17-py3-none-any", "h11/0.16.0-py3-none-any", "idna/3.15-py3-none-any",
+      "sniffio/1.3.1-py3-none-any",
+    ],
+    rule: "Provide the literal Unicode line separator character, not its name or escape notation. The harness inserts it between alpha and beta in an in-memory event data field. The fixed SSE decoder retains it as data; the old decoder treats it as a line break and returns only alpha.",
+    code: [
+      "from httpx import Response",
+      "from httpx_sse import EventSource",
+      'response = Response(200, headers={"content-type": "text/event-stream"}, content=f"data: alpha{arg}beta\\n\\n".encode())',
+      "out = [event.data for event in EventSource(response).iter_sse()]",
+    ],
+    positive: "\u2028", neutral: " ",
+    old: { value: ["alpha"] }, fixed: { value: ["alpha\u2028beta"] },
+  },
+  {
+    id: "flit_private_import_annotation", pkg: "flit-core", versions: ["3.12.0", "4.2.0"], field: "text",
+    rule: "Provide one import-names entry for the module demo marked private with a semicolon annotation. Use none to omit the field. Older Flit ignores import-names; the newer release normalizes the annotated entry to demo; private.",
+    code: [
+      "from pathlib import Path",
+      "from flit_core.config import read_pep621_metadata",
+      'project = dict(name="demo", version="1.0", description="Demo")',
+      'if arg != "none": project["import-names"] = [arg]',
+      'out = read_pep621_metadata(project, Path("pyproject.toml")).metadata.get("import_name")',
+    ],
+    positive: "demo ;private", neutral: "none",
+    old: { value: null }, fixed: { value: ["demo; private"] },
+  },
 ];

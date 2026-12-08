@@ -189,5 +189,24 @@ node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" \
   --export-development-sft
 ```
 
-The export has not been used for training. Reserve new packages for
-any final claim.
+## Historical pilot
+
+The third holdout has ten cases across six packages absent from the
+training export and the earlier splits. On macOS, every positive
+control reproduced its release change and each neutral control
+returned the same result on both releases. The split is unscored.
+
+Use the 12 exported conversations as `witness_train.jsonl` in a
+fresh scratch directory. Start from the same pinned BF16 base, not
+an earlier adapter. Run the same Halo recipe with
+`--max_steps=12 --save_steps=12`. At batch size one with four
+accumulation steps, that allows four passes over the 12 examples.
+If any rows are dropped, stop before evaluating the checkpoint.
+This tests the historical-data recipe as a whole; it does not
+isolate the effect of changing the data.
+
+Use `--v3` in the paired command. Keep seed 42, the single-call
+trigger prompt and the same vLLM settings. The evaluator checks
+all Linux controls before inference. Advance only with at least
+two net gains overall and gains in at least two packages. Do not
+change the recipe or the decision rule after scoring the holdout.

@@ -199,11 +199,13 @@ async function main() {
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
+  const scoreV3 = process.argv.includes("--score-v3");
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
-  const scoreHeldOut = scoreFinal || scoreV2;
+  const v3Split = v3Controls || scoreV3;
+  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls,
-    scoreGate, scoreFinal, scoreV2, exportTraining].filter(Boolean).length > 1) {
+    scoreGate, scoreFinal, scoreV2, scoreV3, exportTraining].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut;
@@ -219,7 +221,7 @@ async function main() {
   }
   const selected = exportTraining ? [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
-    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Controls ? v3Cases
+    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases
     : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
@@ -240,6 +242,9 @@ async function main() {
   }
   if (scoreV2 && (v2Cases.length !== 10 || new Set(v2Cases.map(({ pkg }) => pkg)).size !== 6)) {
     throw new Error("V2 split is incomplete");
+  }
+  if (scoreV3 && (v3Cases.length !== 10 || new Set(v3Cases.map(({ pkg }) => pkg)).size !== 6)) {
+    throw new Error("V3 split is incomplete");
   }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
@@ -276,7 +281,7 @@ async function main() {
       ] });
       continue;
     }
-    if (finalSplit || v2Split || v3Controls) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
+    if (finalSplit || v2Split || v3Split) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     if (controlsOnly) {
       process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
       continue;
