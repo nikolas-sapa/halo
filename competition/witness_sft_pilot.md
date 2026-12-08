@@ -424,3 +424,13 @@ adapters reloaded against the pinned base. See
 [`witness_v7_receipts`](witness_v7_receipts/) for the training and
 scoring receipts. Keep the challenger and report the v7 result
 alongside its earlier scores.
+
+### Expanded training set
+
+`--export-diverse-sft` retains the 17 successor rows and adds four
+distinct release changes. The new cases cover instance introspection
+in attrs, byte-order marks and inline comments in python-dotenv,
+and the macOS fonts property in platformdirs. All four positive
+inputs reproduce their stated changes on the pinned wheels, and
+the neutral inputs return identical results in both releases.
+No package used as a target in a scored split enters this export.
