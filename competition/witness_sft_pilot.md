@@ -409,3 +409,18 @@ the challenger by at least two net solves and adds solves in at
 least two packages without regressions. Attribute a gain to the
 explanations only if that arm also beats the repetition control.
 Repeat a qualifying comparison at seeds 43 and 44.
+
+### Contrast training result
+
+Neither 34-row recipe beat the challenger on v7. At seed 42,
+stock BF16, the repetition adapter and the explanation adapter
+solved the same 2 of 10 cases. The challenger solved 3 of 10.
+All four arms ran on one H100 with the same trigger prompt and
+one proposal per case. All ten control pairs passed before inference.
+Neither new adapter qualified for a repeat.
+
+Halo completed 12 finite steps for each recipe on an H100. Both
+adapters reloaded against the pinned base. See
+[`witness_v7_receipts`](witness_v7_receipts/) for the training and
+scoring receipts. Keep the challenger and report the v7 result
+alongside its earlier scores.
