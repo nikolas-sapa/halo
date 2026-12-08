@@ -487,3 +487,10 @@ Compare the 27-row adapter against the 21-row adapter at the same
 12 optimizer steps on the 17 development cases. The comparison
 tests whether the extra rows help at a fixed step budget. A gain
 on development data is not a held-out result.
+
+The 27-row adapter and the 21-row adapter solved the same 13 of
+17 development cases. Stock BF16 solved 8 of 17. All three
+arms used one H100, seed 42 and the same one-call prompt.
+The six simulated rows did not recover any of the persistent
+misses, so the encoding adapter did not advance to held-out
+scoring. See [`witness_encoding_receipts`](witness_encoding_receipts/).
