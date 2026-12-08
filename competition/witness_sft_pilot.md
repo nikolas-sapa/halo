@@ -269,7 +269,10 @@ decoding and seed 42. All ten Linux control pairs passed.
 
 The challenger gained `beartype_unrestricted_generator_hint` and
 `otel_truncated_bytes` without losing a case solved by the historical
-adapter. It passed the challenger threshold in this one run.
+adapter. It passed the challenger threshold at seed 42. Seeds 43 and
+44 had the same solved cases for each arm. At seed 44, the challenger
+ran in a separate allocation after the first worker ran out of time.
+The image, checkpoints, prompt and scoring settings stayed the same.
 It returned malformed nested JSON for `cyclopts_slice_token` and
 copied the neutral attribute name for `pyproject_hooks_warning_export`.
 Neither input distinguished the releases.
