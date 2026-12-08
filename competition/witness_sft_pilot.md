@@ -338,3 +338,20 @@ without `--check-input`. Record all four arms. Advance the input check
 only if it adds at least two challenger solves without losing one,
 and the challenger still gains at least two cases in distinct
 packages over stock under the same prompt.
+
+### Held-out input format result
+
+At seed 42 on v6, the input check raised stock BF16 from 3 of 10
+to 5 of 10. The challenger solved the same 5 cases under both
+prompts. The two added stock solves were the signed and unsigned
+integer type names from mypy-extensions. The check did not meet
+the advancement rule. All ten control pairs passed on the H100
+worker before the four arms ran.
+
+Four challenger misses needed an exact name. The fifth needed the
+correct polynomial coefficients inside JSON. Keep v6 fixed.
+On development cases, test whether a verifier-independent list of
+API names or a callable signature from the pinned newer release
+helps. Give stock and the adapter the same context and do not use
+the old release, the controls or the expected outputs to select
+names. Report this as a separate API-assisted task if it advances.
