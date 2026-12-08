@@ -24,8 +24,21 @@ checkout="$PWD"
 The draft recipe requests 16 optimizer steps with rank-16 LoRA on the
 Ministral 3 8B text projections. Before the full pilot, check dataset
 loading, response masking and trainable-module selection in the Halo
-image. Verify that a saved adapter loads for inference. The recipe
-has not been run on a GPU.
+image. Verify that a saved adapter loads for inference.
+
+The first Modal H100 smoke test used model revision
+`fb3313d27dd71163eb24636a1845883489b542f2`. Halo rejected every
+training row before the first optimizer step because the rendered
+conversations exceeded 512 tokens. The revised recipe allows 768
+tokens; the smoke log shows rendered rows up to 658 tokens.
+
+The revised recipe completed 16 optimizer steps on one Modal H100
+80 GB at that revision, with batch size one, four accumulation steps
+and seed 42. The trainer reported mean training loss of 0.9788 and
+652 unmasked output tokens. The saved `checkpoint-16` adapter
+reloaded in PEFT against the pinned BF16 base. These checks establish
+that training and adapter loading work. The frozen comparison below
+measures task performance.
 
 The [package split](package_witness.md#frozen-split-results) screens
 for headroom. Its quantized stock results are not the BF16 baseline.
@@ -84,9 +97,10 @@ the tag for 2.4.6 first and the tag for 2.5.5 second. Separate them
 with one comma. The runner checks that NumPy imports from the selected
 directory before it scores behavior.
 
-All ten control pairs pass on macOS. Linux wheels were not available
-locally, so require a zero exit status on the worker before enabling
-final scoring.
+All ten control pairs passed on macOS arm64 and Linux x86_64. The
+Linux run used CPython 3.12.10 and Node 18.20.4. Both Linux NumPy
+wheels used the tag `cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64`.
+Require the controls to pass on the inference worker before scoring.
 
 The cases and expected outcomes were frozen at `26e7b7e5` before
 either BF16 arm ran. Add `--final` to the paired command to score
@@ -97,3 +111,34 @@ For this pilot to advance, the adapter must solve at least two more
 cases than the base, with gains in at least two packages. This is a
 project decision rule for a small split, not a significance claim or
 a contest requirement. Do not tune the adapter or prompt on this split.
+
+The one-seed pilot decides whether to proceed. The submission manifest
+asks for an evaluation command that scores one model at a time and
+three seeds for each arm. Keep those receipts separate and report all
+of them. Under greedy decoding, three evaluations check repeatability;
+they are not three independent training runs.
+
+With the same worker settings, score one model by name and retain
+the JSON Lines receipt:
+
+```bash
+MINISTRAL_LOOPBACK_URL=http://127.0.0.1:19833 \
+WITNESS_MODEL="${MODEL_NAME:?Set the served model name}" \
+WITNESS_SEED="${EVAL_SEED:?Set the evaluation seed}" \
+node competition/package_witness.cjs python3.12 "$WHEEL_CACHE" \
+  --score-final --vllm --check-trigger
+```
+
+## Frozen comparison result
+
+The base solved 3 of 10 cases and the adapter solved 4 of 10 in one
+paired run on a Modal H100. vLLM 0.32.0 served both from the same
+pinned BF16 base with a 4096-token context limit. Both arms used
+greedy decoding and seed 42. The Linux control preflight passed.
+
+The adapter gained `sentinel_default_repr`, `casablanca_offset` and
+`literal_alias_chain`. It lost `meshgrid_sparse_container` and
+`median_empty_kept_axis`. The net gain of one fell below the two-case
+threshold, so this checkpoint does not advance. No three-seed
+submission evaluation was run. Do not use this split to choose a
+replacement recipe.

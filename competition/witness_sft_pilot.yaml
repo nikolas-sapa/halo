@@ -15,7 +15,7 @@ gradient_checkpointing_kwargs:
   use_reentrant: false
 learning_rate: 1.0e-04
 max_steps: 16
-max_length: 512
+max_length: 768
 packing: false
 eval_strategy: "no"
 save_strategy: "steps"

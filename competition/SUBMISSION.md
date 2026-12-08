@@ -15,12 +15,16 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Given a described change between two Python package releases, Ministral 3 proposes
+one literal input. The evaluator passes that input to both pinned releases and
+checks for the specified behavior change. The Halo LoRA recipe uses synthetic
+rule changes for training and holds out the package cases for evaluation.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+The paired BF16 pilot fell short of its advancement threshold.
+See the [frozen comparison result](witness_sft_pilot.md#frozen-comparison-result)
+for all gains and regressions. This draft is not a final submission.
 
 ## How to reproduce
 
@@ -36,7 +40,8 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The training data is synthetic, and the final split covers a small set of
+non-security package changes. This draft does not claim a training gain.
 
 ## Acknowledgment
 
