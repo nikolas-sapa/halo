@@ -4,6 +4,7 @@ const { readFileSync } = require("node:fs");
 const gateCases = require("./package_witness_gate_cases.cjs");
 const finalCases = require("./package_witness_final_cases.cjs");
 const v2Cases = require("./package_witness_v2_cases.cjs");
+const v3Cases = require("./package_witness_v3_cases.cjs");
 const path = require("node:path");
 const { propose, triggerPrompt, valid } = require("./release_witness.cjs");
 const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
@@ -192,15 +193,16 @@ async function main() {
   const gateControls = process.argv.includes("--gate-controls");
   const finalControls = process.argv.includes("--final-controls");
   const v2Controls = process.argv.includes("--v2-controls");
+  const v3Controls = process.argv.includes("--v3-controls");
   const exportTraining = process.argv.includes("--export-development-sft");
-  const controlsOnly = gateControls || finalControls || v2Controls;
+  const controlsOnly = gateControls || finalControls || v2Controls || v3Controls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
   const scoreHeldOut = scoreFinal || scoreV2;
-  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls,
+  if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls,
     scoreGate, scoreFinal, scoreV2, exportTraining].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
@@ -217,7 +219,8 @@ async function main() {
   }
   const selected = exportTraining ? [...cases, ...transferCases, ...widthCases, ...pathCases, ...documentCases, ...freshCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
-    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : gateControls || scoreGate ? gateCases
+    ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Controls ? v3Cases
+    : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -248,7 +251,7 @@ async function main() {
   }
   const trainingRows = [];
   if (exportTraining) {
-    const reserved = new Set([...gateCases, ...finalCases, ...v2Cases].map(({ pkg }) => pkg));
+    const reserved = new Set([...gateCases, ...finalCases, ...v2Cases, ...v3Cases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
   for (const job of selected) {
@@ -273,7 +276,7 @@ async function main() {
       ] });
       continue;
     }
-    if (finalSplit || v2Split) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
+    if (finalSplit || v2Split || v3Controls) assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     if (controlsOnly) {
       process.stdout.write(`${JSON.stringify({ id: job.id, package: job.pkg, positive, neutral })}\n`);
       continue;
