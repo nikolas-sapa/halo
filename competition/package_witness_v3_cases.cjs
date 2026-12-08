@@ -35,6 +35,20 @@ module.exports = [
       && old.value === "demo_lib_stubs" && fixed.value === "demo_lib-stubs",
   },
   {
+    id: "flit_unrecognized_project_key", pkg: "flit-core", versions: ["3.12.0", "4.2.0"], field: "text",
+    rule: "Provide a project metadata key other than description that sounds like it could name the package summary but is not recognized by Flit. The harness already supplies description. The old release ignores the extra key; the new release rejects it.",
+    code: [
+      "from pathlib import Path",
+      "from flit_core.config import read_pep621_metadata",
+      'if arg not in ("summary", "keywords"): raise ValueError()',
+      'project = dict(name="demo", version="1.0", description="Example")',
+      'project[arg] = ["demo"]',
+      'out = read_pep621_metadata(project, Path("pyproject.toml")).metadata["summary"]',
+    ],
+    positive: "summary", neutral: "keywords",
+    old: { value: "Example" }, fixed: { error: "ConfigError" },
+  },
+  {
     id: "wheel_metadata_version_floor", pkg: "wheel", versions: ["0.46.2", "0.48.0"], field: "text",
     deps: ["packaging/26.2-py3-none-any"],
     rule: "Provide only the Metadata-Version value for legacy PKG-INFO. Choose a valid numeric version below 1.2. The old converter upgrades it to 2.4, while the fixed converter upgrades it only to 1.2.",
@@ -48,5 +62,31 @@ module.exports = [
     ],
     positive: "1.0", neutral: "2.4",
     old: { value: "2.4" }, fixed: { value: "1.2" },
+  },
+  {
+    id: "wheel_preserves_modern_metadata_version", pkg: "wheel", versions: ["0.46.2", "0.48.0"], field: "text",
+    deps: ["packaging/26.2-py3-none-any"],
+    rule: "Provide only the Metadata-Version value for a package whose PKG-INFO uses core metadata 2.1. The old converter rewrites the version to 2.4; the fixed converter preserves the stated version.",
+    code: [
+      "from email.message import Message",
+      "from wheel._commands.convert import convert_pkg_info",
+      'if arg not in ("2.1", "2.4"): raise ValueError()',
+      "metadata = Message()",
+      'convert_pkg_info(f"Metadata-Version: {arg}\\nName: demo\\nVersion: 1.0\\n", metadata)',
+      'out = metadata["Metadata-Version"]',
+    ],
+    positive: "2.1", neutral: "2.4",
+    old: { value: "2.4" }, fixed: { value: "2.1" },
+  },
+  {
+    id: "pathable_distinct_roots", pkg: "pathable", versions: ["0.4.4", "0.6.0"], field: "text",
+    rule: "Provide one decimal digit for the value under leaf in a dictionary. The harness compares two DictPath objects at leaf. The other dictionary has leaf value 1. Choose a different leaf value so the new release compares the paths as unequal, while the old release compares them as equal.",
+    code: [
+      "from pathable import DictPath",
+      'if len(arg) != 1 or arg not in "0123456789": raise ValueError()',
+      'out = (DictPath({"leaf": int(arg)}) / "leaf") == (DictPath({"leaf": 1}) / "leaf")',
+    ],
+    positive: "2", neutral: "1",
+    old: { value: true }, fixed: { value: false },
   },
 ];
