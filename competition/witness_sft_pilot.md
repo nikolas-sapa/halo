@@ -226,9 +226,10 @@ The adapter gained `wheel_preserves_modern_metadata_version`,
 `pathable_distinct_roots` and `flit_private_import_annotation`. It
 lost none of the cases the base solved.
 
-The checkpoint passed the project threshold and advances to the
-three-seed submission check. This result is from one small split
-and one paired run.
+The checkpoint passed the project threshold at seed 42. The runs
+at seeds 43 and 44 returned the same proposals and verdicts for
+every case. Three greedy evaluations check repeatability on this
+split; they do not measure variation across training runs.
 
 For each submission evaluation, set `MODEL_NAME` to the served model
 and `EVAL_SEED` to the requested seed. Use the single-model command

@@ -23,9 +23,11 @@ evaluation uses different packages.
 
 ## Result
 
-The two synthetic-data pilots fell short of the advancement threshold.
-The [historical-data pilot](witness_sft_pilot.md#historical-comparison-result)
-passed it. The submission evaluation is pending.
+Stock BF16 solved 1 of 10 held-out cases and the historical-data adapter
+solved 4 of 10 on each of three evaluation seeds: 42, 43 and 44.
+Both arms ran on one Modal H100 with vLLM 0.32.0, a 4096-token context
+and greedy decoding. The [pilot results](witness_sft_pilot.md#historical-comparison-result)
+include the two earlier synthetic-data runs.
 
 ## How to reproduce
 
@@ -42,7 +44,8 @@ passed it. The submission evaluation is pending.
 ## Limits
 
 The candidate uses 12 training examples and a small holdout of non-security
-package changes. One paired run does not establish a general training gain.
+package changes. The repeats check one checkpoint, not variation across
+training runs or other packages.
 
 ## Acknowledgment
 
