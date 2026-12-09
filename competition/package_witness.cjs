@@ -13,6 +13,7 @@ const v5Cases = require("./package_witness_v5_cases.cjs");
 const v6Cases = require("./package_witness_v6_cases.cjs");
 const v7Cases = require("./package_witness_v7_cases.cjs");
 const v8Cases = require("./package_witness_v8_cases.cjs");
+const validationCases = require("./witness_validation_cases.cjs");
 const diverseCases = require("./package_witness_diverse_cases.cjs");
 const { encodingRows } = require("./witness_encoding_cases.cjs");
 const path = require("node:path");
@@ -217,6 +218,7 @@ async function main() {
   const v6Controls = process.argv.includes("--v6-controls");
   const v7Controls = process.argv.includes("--v7-controls");
   const v8Controls = process.argv.includes("--v8-controls");
+  const validationControls = process.argv.includes("--validation-controls");
   const exportDevelopment = process.argv.includes("--export-development-sft");
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportSuccessor = process.argv.includes("--export-successor-sft");
@@ -230,7 +232,7 @@ async function main() {
   const exportTraining = exportDevelopment || exportChallenger || expandedTraining;
   const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls
-    || v4Controls || v5Controls || v6Controls || v7Controls || v8Controls;
+    || v4Controls || v5Controls || v6Controls || v7Controls || v8Controls || validationControls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
@@ -252,7 +254,7 @@ async function main() {
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     v6Controls, v7Controls, v8Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7, scoreV8,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
-    exportDiverse, exportEncoding, exportPreference, promptDevelopment].filter(Boolean).length > 1) {
+    exportDiverse, exportEncoding, exportPreference, promptDevelopment, validationControls].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut
@@ -274,6 +276,7 @@ async function main() {
     ...(exportDiverse || exportEncoding || exportPreference ? diverseCases : []),
   ];
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
+    : validationControls ? validationCases
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
@@ -348,9 +351,16 @@ async function main() {
   const trainingRows = [];
   const contrastRows = [];
   const previousSplits = [...gateCases, ...finalCases, ...v2Cases, ...v3Cases];
+  const heldOutCases = [...previousSplits, ...v4Cases, ...v5Cases, ...v6Cases, ...v7Cases, ...v8Cases];
   if (exportTraining) {
-    const reserved = new Set([...previousSplits, ...v4Cases, ...v5Cases, ...v6Cases, ...v7Cases, ...v8Cases].map(({ pkg }) => pkg));
+    const reserved = new Set([...heldOutCases, ...validationCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
+  }
+  if (validationControls) {
+    const used = new Set([...heldOutCases, ...developmentCases, ...challengerCases, ...successorCases, ...diverseCases]
+      .map(({ pkg }) => pkg));
+    assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in validation");
+    assert.equal(new Set(selected.map(({ id }) => id)).size, selected.length);
   }
   if (exportContrast) {
     assert.deepEqual(Object.keys(neutralExplanations).sort(), selected.map(({ id }) => id).sort());
@@ -404,7 +414,7 @@ async function main() {
       }
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split || v8Split) {
+    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split || v8Split || validationControls) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
