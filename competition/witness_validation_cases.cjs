@@ -7,6 +7,28 @@ const telemetryVersionDeps = [
 
 module.exports = [
   {
+    id: "aiohappyeyeballs_address_list_slice_update", pkg: "aiohappyeyeballs",
+    versions: ["2.6.2", "2.7.1"], field: "text",
+    rule: "Give a decimal index into a list of three address records. The removal helper receives the address at that index. Only the newer release updates the list through slice assignment; the older release calls remove. The harness records whether a slice assignment occurred. Give an existing index; -1 is rejected by the harness before removal.",
+    code: [
+      "import socket",
+      "from aiohappyeyeballs import remove_addr_infos",
+      "class TrackingList(list):",
+      "    sliced = False",
+      "    def __setitem__(self, key, value):",
+      "        self.sliced |= isinstance(key, slice)",
+      "        super().__setitem__(key, value)",
+      "index = int(arg)",
+      "if not 0 <= index < 3: out = None",
+      "else:",
+      '    items = TrackingList((socket.AF_INET, socket.SOCK_STREAM, 0, "", ("127.0.0.1", port)) for port in (1, 2, 3))',
+      "    remove_addr_infos(items, items[index][-1])",
+      "    out = [len(items), items.sliced]",
+    ],
+    positive: "1", neutral: "-1",
+    old: { value: [2, false] }, fixed: { value: [2, true] },
+  },
+  {
     id: "langchain_protocol_raw_finish_reason", pkg: "langchain-protocol",
     versions: ["0.0.21", "0.0.22"], field: "text",
     deps: ["typing-extensions/4.16.0-py3-none-any"],
