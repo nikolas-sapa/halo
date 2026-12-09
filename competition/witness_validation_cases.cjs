@@ -20,6 +20,21 @@ module.exports = [
     matches: (old, fixed, input) => input === "finish_reason" && old.value === false && fixed.value === true,
   },
   {
+    id: "langchain_protocol_suspended_finish_state", pkg: "langchain-protocol",
+    versions: ["0.0.21", "0.0.22"], field: "text",
+    deps: ["typing-extensions/4.16.0-py3-none-any"],
+    rule: "Give the finish state used when the caller must continue the turn. The older protocol declares no finish states. The newer protocol declares two: one for a finished turn and one for a turn that is paused but can continue. The literal pending is not declared in either release.",
+    code: [
+      "from typing import get_args",
+      "from langchain_protocol import protocol",
+      'states = get_args(getattr(protocol, "FinishState", None))',
+      "out = any(arg in get_args(state) for state in states)",
+    ],
+    positive: "suspended", neutral: "pending",
+    old: { value: false }, fixed: { value: true },
+    matches: (old, fixed, input) => input === "suspended" && old.value === false && fixed.value === true,
+  },
+  {
     id: "otel_counter_attributes_advisory", pkg: "opentelemetry-sdk",
     versions: telemetryVersions, field: "text", deps: telemetryDeps, versionDeps: telemetryVersionDeps,
     rule: "Give the experimental keyword on OpenTelemetry's SDK meter create_counter that advises which measurement attribute names to retain. The harness uses a single attribute name. The older SDK rejects the keyword; the newer SDK creates the counter. Both accept a description.",
