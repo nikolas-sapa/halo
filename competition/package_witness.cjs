@@ -15,6 +15,7 @@ const v7Cases = require("./package_witness_v7_cases.cjs");
 const v8Cases = require("./package_witness_v8_cases.cjs");
 const validationCases = require("./witness_validation_cases.cjs");
 const diverseCases = require("./package_witness_diverse_cases.cjs");
+const expandedCases = require("./witness_expanded_cases.cjs");
 const { encodingRows } = require("./witness_encoding_cases.cjs");
 const path = require("node:path");
 const { propose, proposeCandidates, triggerPrompt, valid } = require("./release_witness.cjs");
@@ -239,8 +240,9 @@ async function main() {
   const exportEncoding = process.argv.includes("--export-encoding-sft");
   const exportPreference = process.argv.includes("--export-preference");
   const exportHardNegative = process.argv.includes("--export-hard-negative-sft");
+  const exportExpanded = process.argv.includes("--export-expanded-sft");
   const expandedTraining = exportSuccessor || exportContrast || exportContrastControl || exportDiverse
-    || exportEncoding || exportPreference || exportHardNegative;
+    || exportEncoding || exportPreference || exportHardNegative || exportExpanded;
   const exportTraining = exportDevelopment || exportChallenger || expandedTraining;
   const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls
@@ -266,7 +268,7 @@ async function main() {
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     v6Controls, v7Controls, v8Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7, scoreV8,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
-    exportDiverse, exportEncoding, exportPreference, exportHardNegative, promptDevelopment,
+    exportDiverse, exportEncoding, exportPreference, exportHardNegative, exportExpanded, promptDevelopment,
     validationControls, scoreValidation].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
@@ -286,7 +288,8 @@ async function main() {
   const trainingAdditions = [
     ...(exportChallenger || expandedTraining ? challengerCases : []),
     ...(expandedTraining ? successorCases : []),
-    ...(exportDiverse || exportEncoding || exportPreference || exportHardNegative ? diverseCases : []),
+    ...(exportDiverse || exportEncoding || exportPreference || exportHardNegative || exportExpanded ? diverseCases : []),
+    ...(exportExpanded ? expandedCases : []),
   ];
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
     : validationSplit ? validationCases
@@ -373,7 +376,7 @@ async function main() {
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
   if (validationSplit) {
-    const used = new Set([...heldOutCases, ...developmentCases, ...challengerCases, ...successorCases, ...diverseCases]
+    const used = new Set([...heldOutCases, ...developmentCases, ...challengerCases, ...successorCases, ...diverseCases, ...expandedCases]
       .map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in validation");
     assert.equal(new Set(selected.map(({ id }) => id)).size, selected.length);
@@ -389,7 +392,7 @@ async function main() {
       ...(v5Split || v6Split || v7Split || v8Split ? v4Cases : []),
       ...(v6Split || v7Split || v8Split ? v5Cases : []), ...(v7Split || v8Split ? v6Cases : []),
       ...(v8Split ? v7Cases : []),
-      ...developmentCases, ...challengerCases, ...successorCases, ...diverseCases].map(({ pkg }) => pkg));
+      ...developmentCases, ...challengerCases, ...successorCases, ...diverseCases, ...expandedCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in holdout");
   }
   for (const job of selected) {
