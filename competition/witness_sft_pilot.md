@@ -269,6 +269,19 @@ uses only the reserved cases and one request per case. Compare recipes
 with the same seed and serving settings. This split is not a submission
 holdout; check any selected recipe on a fresh split before promotion.
 
+On one H100 with vLLM 0.32.0 and seed 42, stock BF16 solved one of six
+reserved cases. The historical adapter and challenger each solved two
+and agreed on every verdict. Each kept the stock solve and added the
+OpenTelemetry zero-timeout case. This comparison did not select a new
+checkpoint for submission.
+
+The `--export-hard-negative-sft` variant keeps the diverse export's 21
+target answers and replaces the neutral example in six prompts with a
+miss from earlier development runs. The exporter checks that both
+releases accept each replacement, return the same result, and return a
+different result from the original neutral. It reads no reserved
+validation or scored holdout answers for training.
+
 ## Challenger experiment
 
 Keep the submission candidate and its scored holdout unchanged. The

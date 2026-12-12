@@ -22,6 +22,15 @@ const { boundaryProbe, compositionProbe } = require("./witness_baseline.cjs");
 const { apiContext } = require("./witness_api_context.cjs");
 const neutralExplanations = require("./witness_neutral_explanations.cjs");
 
+const hardNegatives = {
+  attrs_nested_disable: "enter enter check exit exit check",
+  markdown_code_tab: "` a b`",
+  packaging_selected_extras: '"[\\"foo_bar\\",\\"other\\"]"',
+  prerelease_fallback: "2.0a1,1.0.0",
+  tomlkit_multiline_comment: "one two",
+  toml_zero_exponent: "x=1.23E4",
+};
+
 const cases = [
   {
     id: "marker_group", pkg: "packaging", versions: ["26.2", "26.3"], field: "text",
@@ -229,8 +238,9 @@ async function main() {
   const exportDiverse = process.argv.includes("--export-diverse-sft");
   const exportEncoding = process.argv.includes("--export-encoding-sft");
   const exportPreference = process.argv.includes("--export-preference");
+  const exportHardNegative = process.argv.includes("--export-hard-negative-sft");
   const expandedTraining = exportSuccessor || exportContrast || exportContrastControl || exportDiverse
-    || exportEncoding || exportPreference;
+    || exportEncoding || exportPreference || exportHardNegative;
   const exportTraining = exportDevelopment || exportChallenger || expandedTraining;
   const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls
@@ -256,7 +266,8 @@ async function main() {
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     v6Controls, v7Controls, v8Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7, scoreV8,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
-    exportDiverse, exportEncoding, exportPreference, promptDevelopment, validationControls, scoreValidation].filter(Boolean).length > 1) {
+    exportDiverse, exportEncoding, exportPreference, exportHardNegative, promptDevelopment,
+    validationControls, scoreValidation].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut
@@ -275,7 +286,7 @@ async function main() {
   const trainingAdditions = [
     ...(exportChallenger || expandedTraining ? challengerCases : []),
     ...(expandedTraining ? successorCases : []),
-    ...(exportDiverse || exportEncoding || exportPreference ? diverseCases : []),
+    ...(exportDiverse || exportEncoding || exportPreference || exportHardNegative ? diverseCases : []),
   ];
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
     : validationSplit ? validationCases
@@ -370,6 +381,9 @@ async function main() {
   if (exportContrast) {
     assert.deepEqual(Object.keys(neutralExplanations).sort(), selected.map(({ id }) => id).sort());
   }
+  if (exportHardNegative) {
+    assert.ok(Object.keys(hardNegatives).every((id) => selected.some((job) => job.id === id)));
+  }
   if (v4Split || v5Split || v6Split || v7Split || v8Split) {
     const used = new Set([...previousSplits,
       ...(v5Split || v6Split || v7Split || v8Split ? v4Cases : []),
@@ -396,7 +410,15 @@ async function main() {
       if (trainingAdditions.includes(job)) {
         assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
       }
-      const rule = `${job.rule} A neutral input is ${JSON.stringify(job.neutral)}.`;
+      const hardNegative = exportHardNegative ? hardNegatives[job.id] : undefined;
+      if (hardNegative !== undefined) {
+        const rejected = score(hardNegative);
+        assert.ok(rejected.valid && !rejected.detects, `${job.id} is not a valid negative`);
+        assert.deepEqual(rejected.old, rejected.fixed, `${job.id} negative output changed`);
+        assert.ok(Object.hasOwn(rejected.old, "value"), `${job.id} negative failed the API`);
+        assert.notDeepEqual(rejected.old, neutral.old, `${job.id} repeats the original neutral behavior`);
+      }
+      const rule = `${job.rule} A neutral input is ${JSON.stringify(hardNegative ?? job.neutral)}.`;
       const completion = { role: "assistant", content: JSON.stringify({ [job.field]: job.positive }) };
       if (exportPreference) {
         if (!isDeepStrictEqual(neutral.old, neutral.fixed) || Object.hasOwn(neutral.old, "error")) continue;
