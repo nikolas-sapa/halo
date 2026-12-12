@@ -18,13 +18,26 @@ requires the specified difference between releases.
 
 ## Results
 
-Stock BF16 solved 1 of 10 cases. The historical-data adapter solved
-4 of 10 on each of three evaluation seeds. It gained cases in `wheel`,
-`pathable` and `flit-core`, and did not lose the case the base solved.
-Both arms used the same prompt, decoding settings and evaluator.
+The adapter solved 4 of 10 cases, compared with 1 of 10 for stock BF16.
+It gained cases in `wheel`, `pathable` and `flit-core` and kept the one
+case stock solved.
+
+| Evaluation seed | Stock BF16 | LoRA adapter |
+| --- | ---: | ---: |
+| 42 | 1/10 | 4/10 |
+| 43 | 1/10 | 4/10 |
+| 44 | 1/10 | 4/10 |
+
+For the `pathable` case, the harness takes one decimal digit as a leaf
+value and compares it to a leaf with value `1`. Stock returned `0.5`,
+which the harness rejected. The adapter returned `0`: the old release
+reported equality, and the fixed release reported inequality.
+
+Both arms used the same prompt, evaluator and greedy decoding.
 Two earlier synthetic-data pilots fell short of the advancement rule.
-The three greedy repeats check one checkpoint, not three training
-runs. The holdout is too small to generalize to other packages.
+The repeats produced identical verdicts on one checkpoint. They do not
+measure variation across training runs or performance on other packages.
+The [receipts](witness_receipts/) include the misses on every seed.
 
 ## Reproduction
 

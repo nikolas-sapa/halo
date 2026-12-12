@@ -250,6 +250,16 @@ and `EVAL_SEED` to the requested seed. Use the single-model command
 above with `--score-v3` in place of `--score-final`. Save the complete
 receipt from each arm, including invalid outputs.
 
+To prepare `WHEEL_CACHE` for v3, run:
+
+```bash
+WHEEL_CACHE=$(python competition/witness_v3_wheels.py "$HALO_SCRATCH")
+```
+
+The helper checks the archived wheel hashes before unpacking the pinned
+releases into scratch. It installs nothing. To use local wheel archives
+instead of downloading them, pass `--archives` with their directory.
+
 ## Challenger experiment
 
 Keep the submission candidate and its scored holdout unchanged. The
