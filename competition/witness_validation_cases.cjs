@@ -5,6 +5,10 @@ const telemetryVersionDeps = [
   ["opentelemetry-api/1.46.1-py3-none-any", "opentelemetry-semantic-conventions/0.67b1-py3-none-any"],
 ];
 
+const pydanticCoreTag = process.platform === "linux" && process.arch === "x64"
+  ? "manylinux_2_17_x86_64.manylinux2014_x86_64"
+  : "macosx_11_0_arm64";
+
 module.exports = [
   {
     id: "aiohappyeyeballs_address_list_slice_update", pkg: "aiohappyeyeballs",
@@ -33,7 +37,7 @@ module.exports = [
     versions: ["2.16.3", "2.16.4"], field: "text",
     deps: [
       "pydantic/2.14.1-py3-none-any",
-      "pydantic-core/2.50.1-cp312-cp312-macosx_11_0_arm64",
+      `pydantic-core/2.50.1-cp312-cp312-${pydanticCoreTag}`,
       "annotated-types/0.8.0-py3-none-any",
       "typing-extensions/4.16.0-py3-none-any",
       "typing-inspection/0.4.5-py3-none-any",
