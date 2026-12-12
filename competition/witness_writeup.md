@@ -43,6 +43,8 @@ verified against those releases.
 
 ## Platforms used
 
-Modal ran Halo training and the paired BF16 evaluation on an H100.
-The workstation had no NVIDIA GPU. I used bounded jobs and kept the
-training inputs, adapter checksum, and per-seed receipts for reproduction.
+The workstation had no NVIDIA GPU, so I used Modal for 12 Halo LoRA
+optimizer steps and the paired BF16 evaluations. Each job used one H100.
+For each of three seeds, the base and adapter ran on the same ten cases
+in the same job. The training inputs, adapter checksum and per-seed
+receipts are available for reproduction.

@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: `mistralai/Ministral-3-8B-Instruct-2512-BF16`
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Best-use tracks: `modal`
 - Team lead: @nikolas-sapa
 - Branch of the public fork that holds the final code: <!-- for example work -->
 
@@ -25,8 +25,9 @@ evaluation uses different packages.
 
 Stock BF16 solved 1 of 10 held-out cases and the historical-data adapter
 solved 4 of 10 on each of three evaluation seeds: 42, 43 and 44.
-Both arms ran on one Modal H100 with vLLM 0.32.0, a 4096-token context
-and greedy decoding. The [pilot results](witness_sft_pilot.md#historical-comparison-result)
+Both arms ran together for each seed, on one Modal H100 per job. They used
+vLLM 0.32.0, a 4096-token context and greedy decoding.
+The [pilot results](witness_sft_pilot.md#historical-comparison-result)
 include the two earlier synthetic-data runs.
 
 ## How to reproduce
