@@ -205,6 +205,20 @@ If any rows are dropped, stop before evaluating the checkpoint.
 This tests the historical-data recipe as a whole; it does not
 isolate the effect of changing the data.
 
+To prepare the historical retrain from an exported JSONL, use the
+launcher from the submission checkout:
+
+```bash
+python competition/witness_retrain.py "$HALO_CHECKOUT" \
+  competition/witness_sft_pilot.yaml "$TRAINING_JSONL" "$HALO_SCRATCH" \
+  --prepare-only
+```
+
+The launcher checks both input hashes and copies the recipe and data into
+a new directory outside `HALO_CHECKOUT`. Pass the Halo 1.3.0 base checkout
+or the submission checkout as `HALO_CHECKOUT`. Omit `--prepare-only` to
+run training inside the Halo image. This command does not score the model.
+
 The historical pilot completed all 12 optimizer steps on one Modal
 H100 80 GB without dropping rows. The trainer reported mean loss
 of 1.014 and 604 unmasked output tokens. The saved `checkpoint-12`
