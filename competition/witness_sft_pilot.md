@@ -282,6 +282,17 @@ releases accept each replacement, return the same result, and return a
 different result from the original neutral. It reads no reserved
 validation or scored holdout answers for training.
 
+The hard-negative adapter completed 12 Halo steps on one H100. The
+training export SHA-256 is
+`b1eda123939f6a594ee93515ffb907028586f45ef0519610c249df9c37296603`.
+The archive SHA-256 is
+`c5cf360de3a352e9f1c65fe70613950ab75ffbc43f4d246be0ca17742a96e642`.
+On the six reserved cases, stock solved one and the historical,
+diverse and hard-negative adapters solved the same two. All four
+ran on one H100 with seed 42 and the same one-call trigger prompt.
+Replacing six negatives changed no verdict versus the diverse control,
+so the new adapter did not advance to a fresh holdout.
+
 ## Challenger experiment
 
 Keep the submission candidate and its scored holdout unchanged. The
