@@ -300,6 +300,22 @@ adapter and diverse control. Stock BF16 solved one. All four models ran
 on one H100 with seed 42 and the same one-call prompt. The expanded
 adapter did not advance.
 
+### One-call trigger explanation
+
+`--explain-trigger` asks for trigger conditions before the literal input
+in the same response. Only the input reaches the grader. The flag runs
+only in development mode and leaves the submission prompt unchanged.
+
+| Model | Trigger only | With explanation | Gains | Losses |
+| --- | ---: | ---: | ---: | ---: |
+| Stock Q4_K_M (llama-server) | 6/17 | 9/17 | 4 | 1 |
+| Stock BF16 (vLLM) | 4/17 | 4/17 | 3 | 3 |
+| Historical adapter, BF16 (vLLM) | 13/17 | 8/17 | 0 | 5 |
+
+Both BF16 models ran on one Modal H100. All arms used seed 42 and the
+same 17 development cases. The Q4 gain did not transfer to BF16, so
+the explanation prompt did not advance to a holdout.
+
 ## Challenger experiment
 
 Keep the submission candidate and its scored holdout unchanged. The

@@ -121,7 +121,8 @@ async function proposeCandidates(url, job, inference) {
 
 async function propose(url, job, {
   checkTrigger = false, checklist = false, literal = false, checkInput = false,
-  api, nativeJson = false, literalEncoding = false, model = "local", seed = 42, vllm = false,
+  api, nativeJson = false, literalEncoding = false, explainTrigger = false,
+  model = "local", seed = 42, vllm = false,
 } = {}) {
   const inference = { model, seed, vllm };
   const native = nativeJson ? job.native : null;
@@ -165,8 +166,19 @@ async function propose(url, job, {
     String.raw`For example, {"text":"left\nright"} passes two lines, while {"text":"left\\nright"} passes the backslash and n as text.`,
     String.raw`When the API input is itself JSON text, {"text":"[\"blue\"]"} passes an array as text when decoded once. Keep the inner brackets and double quotes.`,
   );
-  prompt.push(`Return JSON whose only key is ${field}.`);
-  const value = (await requestJson(url, prompt, { [field]: fieldSpec }, 150, inference))?.[field] ?? null;
+  const fields = explainTrigger ? {
+    conditions: { type: "string", minLength: 1, maxLength: 320 },
+    [field]: fieldSpec,
+  } : { [field]: fieldSpec };
+  if (explainTrigger) {
+    prompt.push(
+      `In conditions, state what the input must contain, what must be absent, and why the neutral input fails to expose the change. Then put one literal API input in ${field}.`,
+      `Return JSON with conditions first and ${field} second. Only ${field} is passed to the API.`,
+    );
+  } else {
+    prompt.push(`Return JSON whose only key is ${field}.`);
+  }
+  const value = (await requestJson(url, prompt, fields, explainTrigger ? 350 : 150, inference))?.[field] ?? null;
   return native && value !== null ? JSON.stringify(value) : value;
 }
 

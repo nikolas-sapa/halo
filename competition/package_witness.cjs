@@ -206,6 +206,7 @@ async function main() {
   const [, , python, cache] = process.argv;
   const checkTrigger = process.argv.includes("--check-trigger");
   const checklist = process.argv.includes("--checklist");
+  const explainTrigger = process.argv.includes("--explain-trigger");
   const literal = process.argv.includes("--literal");
   const checkInput = process.argv.includes("--check-input");
   const includeApi = process.argv.includes("--api-context");
@@ -313,6 +314,10 @@ async function main() {
   }
   if (promptDevelopment && !(vllm && (checkTrigger || checklist) && !literal)) {
     throw new Error("Prompt development requires live vLLM with the trigger or checklist prompt");
+  }
+  if (explainTrigger && !(promptDevelopment && checkTrigger && !checkInput
+    && !includeApi && !nativeJson && !literalEncoding && !candidateSelection)) {
+    throw new Error("Trigger explanations require the standalone development trigger prompt");
   }
   if (includeApi && !promptDevelopment) throw new Error("API context is limited to development scoring");
   if (nativeJson && (!promptDevelopment || includeApi)) {
@@ -462,7 +467,8 @@ async function main() {
     }
     const api = includeApi ? apiContext(python, cache, job) : undefined;
     const input = model ? await propose(model, { ...job, rule }, {
-      checkTrigger, checklist, literal, checkInput, api, nativeJson, literalEncoding, model: modelName, seed, vllm,
+      checkTrigger, checklist, literal, checkInput, api, nativeJson, literalEncoding, explainTrigger,
+      model: modelName, seed, vllm,
     }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
