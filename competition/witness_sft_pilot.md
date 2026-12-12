@@ -293,6 +293,13 @@ ran on one H100 with seed 42 and the same one-call trigger prompt.
 Replacing six negatives changed no verdict versus the diverse control,
 so the new adapter did not advance to a fresh holdout.
 
+The expanded export preserves all 21 diverse rows and adds four release
+changes across aiofile, Narwhals and referencing. After 12 Halo steps,
+the expanded adapter solved the same two reserved cases as the historical
+adapter and diverse control. Stock BF16 solved one. All four models ran
+on one H100 with seed 42 and the same one-call prompt. The expanded
+adapter did not advance.
+
 ## Challenger experiment
 
 Keep the submission candidate and its scored holdout unchanged. The
