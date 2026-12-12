@@ -47,6 +47,11 @@ historical pilot and the `--v3` split. The evaluator checks controls
 before scoring each model. The manifest specifies the serving model,
 seed and absolute wheel cache path required by the evaluation command.
 
+| Input or artifact | SHA-256 |
+| --- | --- |
+| `witness_train.jsonl` | `e77187271bdc36b0f0bb03ec58d2d8fb2da68c0da6a42abb54edb996ebb608f5` |
+| `adapter_model.safetensors` | `695dffbb1c6be2561cdf2e24dedfbd65816fb71afa530294515c66c22c6f74a2` |
+
 ## Third-party materials
 
 This work uses Halo for LoRA training, Mistral's Ministral 3 BF16 weights,
@@ -59,5 +64,7 @@ verified against those releases.
 The workstation had no NVIDIA GPU, so I used Modal for 12 Halo LoRA
 optimizer steps and the paired BF16 evaluations. Each job used one H100.
 For each of three seeds, the base and adapter ran on the same ten cases
-in the same job. The training inputs, adapter checksum and per-seed
-receipts are available for reproduction.
+in the same job. The training job took 274.1 seconds, including an adapter
+reload. The evaluation jobs took 231.7 seconds for seed 42 and 255.7 seconds
+for seeds 43 and 44 combined, including server startup. These are historical
+job times, not measurements of the clean-checkout reproduction command.
