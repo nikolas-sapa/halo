@@ -1,7 +1,7 @@
 """Stage pinned v3 wheels into an isolated cache under a caller-owned scratch parent.
 
 Each ``<key> <sha256> <cdn-path>`` row of the sibling ``witness_v3_wheels.lock`` names one
-py3-none-any wheel; archives come from https://files.pythonhosted.org/packages/ (or verbatim
+wheel; archives come from https://files.pythonhosted.org/packages/ (or verbatim
 bytes from ``--archives``), are SHA-256 checked before unpacking, and extract into
 ``output/<key>`` with regular files only."""
 
@@ -18,7 +18,10 @@ from pathlib import Path, PurePosixPath
 
 CDN_BASE = "https://files.pythonhosted.org/packages/"
 LOCK = Path(__file__).with_name("witness_v3_wheels.lock")
-KEY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._!+-]*-py3-none-any$")
+KEY_RE = re.compile(
+    r"^[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._!+-]*"
+    r"-(?:py3-none-any|cp312-cp312-manylinux_2_17_x86_64\.manylinux2014_x86_64)$"
+)
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 CDN_RE = re.compile(r"^[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{60}/[^\x00-\x1f/\\]+\.whl$")
 FETCH_TIMEOUT = 60
@@ -42,9 +45,8 @@ def load_lock(path: Path) -> dict[str, tuple[str, str]]:
             raise SystemExit(f"{path.name}:{lineno}: bad sha256: {sha!r}")
         if not CDN_RE.match(cdn):
             raise SystemExit(f"{path.name}:{lineno}: bad CDN path: {cdn!r}")
-        dist, rest = key.split("/", 1)
-        version = rest.removesuffix("-py3-none-any")
-        expected_name = f"{dist.replace('-', '_')}-{version}-py3-none-any.whl"
+        dist, version_tag = key.split("/", 1)
+        expected_name = f"{dist.replace('-', '_')}-{version_tag}.whl"
         if PurePosixPath(cdn).name != expected_name:
             raise SystemExit(f"{path.name}:{lineno}: wheel filename does not match key {key}: {cdn!r}")
         entries[key] = (sha, cdn)
@@ -95,6 +97,7 @@ def main() -> int:
     parser.add_argument("parent", type=Path, help="existing scratch directory outside this repo")
     parser.add_argument("--archives", type=Path, default=None,
                         help="directory of wheel files read by basename instead of fetching")
+    parser.add_argument("--validation-linux", action="store_true", help="stage the Linux x86-64 validation wheels")
     args = parser.parse_args()
 
     repo = Path(__file__).resolve().parent.parent
@@ -107,8 +110,9 @@ def main() -> int:
     if archives is not None and not archives.is_dir():
         parser.error(f"--archives is not a directory: {archives}")
 
-    entries = load_lock(LOCK)
-    root = Path(tempfile.mkdtemp(prefix="witness-v3-wheels-", dir=parent))
+    lock = LOCK.with_name("witness_validation_wheels.lock") if args.validation_linux else LOCK
+    entries = load_lock(lock)
+    root = Path(tempfile.mkdtemp(prefix="witness-wheels-", dir=parent))
     output = root / "output"
     for key, (sha, cdn) in entries.items():
         blob = read_archive(key, cdn, archives)
