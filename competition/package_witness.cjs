@@ -219,6 +219,8 @@ async function main() {
   const v7Controls = process.argv.includes("--v7-controls");
   const v8Controls = process.argv.includes("--v8-controls");
   const validationControls = process.argv.includes("--validation-controls");
+  const scoreValidation = process.argv.includes("--score-validation");
+  const validationSplit = validationControls || scoreValidation;
   const exportDevelopment = process.argv.includes("--export-development-sft");
   const exportChallenger = process.argv.includes("--export-challenger-sft");
   const exportSuccessor = process.argv.includes("--export-successor-sft");
@@ -254,11 +256,11 @@ async function main() {
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
     v6Controls, v7Controls, v8Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7, scoreV8,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
-    exportDiverse, exportEncoding, exportPreference, promptDevelopment, validationControls].filter(Boolean).length > 1) {
+    exportDiverse, exportEncoding, exportPreference, promptDevelopment, validationControls, scoreValidation].filter(Boolean).length > 1) {
     throw new Error("Select only one case group");
   }
   const useSeed = transfer || width || paths || documents || comparison || fresh || scoreGate || scoreHeldOut
-    || promptDevelopment;
+    || promptDevelopment || scoreValidation;
   const model = process.env.MINISTRAL_LOOPBACK_URL;
   const saved = process.env.WITNESS_PROPOSALS;
   const modelName = process.env.WITNESS_MODEL;
@@ -276,7 +278,7 @@ async function main() {
     ...(exportDiverse || exportEncoding || exportPreference ? diverseCases : []),
   ];
   const selected = exportTraining ? [...developmentCases, ...trainingAdditions]
-    : validationControls ? validationCases
+    : validationSplit ? validationCases
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
@@ -313,6 +315,9 @@ async function main() {
   }
   if (scoreHeldOut && !(saved || (vllm && checkTrigger && !literal))) {
     throw new Error("Final scoring requires saved proposals or vLLM with the frozen trigger prompt");
+  }
+  if (scoreValidation && (!vllm || !checkTrigger || checklist || literal || saved)) {
+    throw new Error("Validation scoring requires live vLLM with only the trigger prompt");
   }
   if (scoreV2 && (v2Cases.length !== 10 || new Set(v2Cases.map(({ pkg }) => pkg)).size !== 6)) {
     throw new Error("V2 split is incomplete");
@@ -356,7 +361,7 @@ async function main() {
     const reserved = new Set([...heldOutCases, ...validationCases].map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !reserved.has(pkg)), "Reserved package in training source");
   }
-  if (validationControls) {
+  if (validationSplit) {
     const used = new Set([...heldOutCases, ...developmentCases, ...challengerCases, ...successorCases, ...diverseCases]
       .map(({ pkg }) => pkg));
     assert.ok(selected.every(({ pkg }) => !used.has(pkg)), "Previously used package in validation");
@@ -414,7 +419,7 @@ async function main() {
       }
       continue;
     }
-    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split || v8Split || validationControls) {
+    if (finalSplit || v2Split || v3Split || v4Split || v5Split || v6Split || v7Split || v8Split || validationSplit) {
       assert.deepEqual(neutral.old, neutral.fixed, `${job.id} neutral output changed`);
     }
     if (controlsOnly) {
@@ -436,7 +441,7 @@ async function main() {
     }) : proposals?.[job.id] ?? null;
     const baseline = useSeed ? boundaryProbe(job.neutral, rule) : job.baseline;
     const composed = useSeed ? compositionProbe(job.neutral, rule) : null;
-    process.stdout.write(`${JSON.stringify({ id: job.id, ...(scoreHeldOut ? { package: job.pkg } : {}),
+    process.stdout.write(`${JSON.stringify({ id: job.id, ...(scoreHeldOut || scoreValidation ? { package: job.pkg } : {}),
       positive, neutral, baseline: score(baseline),
       ...(useSeed ? { composed, composition: score(composed) } : {}),
       ...(includeApi ? { api } : {}),

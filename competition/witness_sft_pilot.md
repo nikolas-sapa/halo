@@ -260,6 +260,15 @@ The helper checks the archived wheel hashes before unpacking the pinned
 releases into scratch. It installs nothing. To use local wheel archives
 instead of downloading them, pass `--archives` with their directory.
 
+## Recipe validation
+
+Use `--validation-controls` to check the reserved package releases before
+serving a model. For recipe selection, use the single-model command with
+`--score-validation --vllm --check-trigger` instead of the v3 flags. It
+uses only the reserved cases and one request per case. Compare recipes
+with the same seed and serving settings. This split is not a submission
+holdout; check any selected recipe on a fresh split before promotion.
+
 ## Challenger experiment
 
 Keep the submission candidate and its scored holdout unchanged. The
