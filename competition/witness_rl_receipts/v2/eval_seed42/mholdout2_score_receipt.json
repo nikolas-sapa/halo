@@ -1,0 +1,7 @@
+{
+  "rc": 0,
+  "stdout": "{\"excluded_failed_controls\": [\"pydicom_member_added_pydicom_filemetadataset_3_0_0\", \"pydicom_member_added_pydicom_iter_pixels_3_0_0\", \"pydicom_member_added_pydicom_pixel_array_3_0_0\", \"pydicom_member_removed_pydicom_dataelement_description_3_0_0\"], \"pilot\": {\"cases\": 156, \"passed\": 12}, \"rft\": {\"cases\": 156, \"passed\": 22}, \"solve\": {\"cases\": 156, \"passed\": 14}, \"stock\": {\"cases\": 156, \"passed\": 11}}\n",
+  "stderr": "/usr/local/lib/python3.12/dist-packages/modal/client.py:364: UserWarning: The following credential settings are ignored inside containers: MODAL_TOKEN_ID, MODAL_TOKEN_SECRET\n  warnings.warn(\n",
+  "elapsed_seconds": 183.6,
+  "modal_app_wall_seconds": 202.5
+}

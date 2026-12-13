@@ -1,0 +1,148 @@
+{
+  "v10": {
+    "stock": {
+      "passed": 9,
+      "by_id": {
+        "roman_lowercase_numeral": true,
+        "roman_zero_special_case_keyword": false,
+        "roman_surrounding_whitespace": true,
+        "json5_negative_hex_literal": true,
+        "json5_repeated_sign_number": false,
+        "json5_stop_after_value_keyword": false,
+        "emoji_unicode16_is_emoji": false,
+        "emoji_unicode17_emojize_name": false,
+        "pathvalidate_windows_reserved_name_detection": false,
+        "pathvalidate_windows_filepath_trailing_dot": false,
+        "nameparser_credential_spelled_surname": false,
+        "nameparser_german_from_particle": false,
+        "nameparser_locale_pack_constant": true,
+        "texttable_integer_string_precision": true,
+        "texttable_boolean_dtype_code": true,
+        "unidecode_capital_sharp_s": false,
+        "iso8601_format_check_function": true,
+        "toolz_interpose_empty_sequence": false,
+        "bracex_unary_plus_sequence": true,
+        "awesomeversion_hex_version_compare": true
+      }
+    },
+    "pilot": {
+      "passed": 10,
+      "by_id": {
+        "roman_lowercase_numeral": true,
+        "roman_zero_special_case_keyword": false,
+        "roman_surrounding_whitespace": true,
+        "json5_negative_hex_literal": true,
+        "json5_repeated_sign_number": false,
+        "json5_stop_after_value_keyword": false,
+        "emoji_unicode16_is_emoji": false,
+        "emoji_unicode17_emojize_name": false,
+        "pathvalidate_windows_reserved_name_detection": false,
+        "pathvalidate_windows_filepath_trailing_dot": false,
+        "nameparser_credential_spelled_surname": false,
+        "nameparser_german_from_particle": false,
+        "nameparser_locale_pack_constant": true,
+        "texttable_integer_string_precision": true,
+        "texttable_boolean_dtype_code": true,
+        "unidecode_capital_sharp_s": false,
+        "iso8601_format_check_function": true,
+        "toolz_interpose_empty_sequence": true,
+        "bracex_unary_plus_sequence": true,
+        "awesomeversion_hex_version_compare": true
+      }
+    },
+    "rft": {
+      "passed": 10,
+      "by_id": {
+        "roman_lowercase_numeral": true,
+        "roman_zero_special_case_keyword": false,
+        "roman_surrounding_whitespace": true,
+        "json5_negative_hex_literal": true,
+        "json5_repeated_sign_number": false,
+        "json5_stop_after_value_keyword": false,
+        "emoji_unicode16_is_emoji": false,
+        "emoji_unicode17_emojize_name": false,
+        "pathvalidate_windows_reserved_name_detection": false,
+        "pathvalidate_windows_filepath_trailing_dot": true,
+        "nameparser_credential_spelled_surname": false,
+        "nameparser_german_from_particle": false,
+        "nameparser_locale_pack_constant": true,
+        "texttable_integer_string_precision": true,
+        "texttable_boolean_dtype_code": true,
+        "unidecode_capital_sharp_s": false,
+        "iso8601_format_check_function": false,
+        "toolz_interpose_empty_sequence": true,
+        "bracex_unary_plus_sequence": true,
+        "awesomeversion_hex_version_compare": true
+      }
+    },
+    "solve": {
+      "passed": 9,
+      "by_id": {
+        "roman_lowercase_numeral": true,
+        "roman_zero_special_case_keyword": false,
+        "roman_surrounding_whitespace": true,
+        "json5_negative_hex_literal": true,
+        "json5_repeated_sign_number": false,
+        "json5_stop_after_value_keyword": false,
+        "emoji_unicode16_is_emoji": false,
+        "emoji_unicode17_emojize_name": false,
+        "pathvalidate_windows_reserved_name_detection": false,
+        "pathvalidate_windows_filepath_trailing_dot": false,
+        "nameparser_credential_spelled_surname": false,
+        "nameparser_german_from_particle": false,
+        "nameparser_locale_pack_constant": true,
+        "texttable_integer_string_precision": true,
+        "texttable_boolean_dtype_code": true,
+        "unidecode_capital_sharp_s": false,
+        "iso8601_format_check_function": false,
+        "toolz_interpose_empty_sequence": true,
+        "bracex_unary_plus_sequence": true,
+        "awesomeversion_hex_version_compare": true
+      }
+    },
+    "stock_gains_vs_pilot": [],
+    "stock_losses_vs_pilot": [
+      "toolz_interpose_empty_sequence"
+    ],
+    "pilot_gains_vs_stock": [
+      "toolz_interpose_empty_sequence"
+    ],
+    "pilot_losses_vs_stock": [],
+    "rft_gains_vs_stock": [
+      "pathvalidate_windows_filepath_trailing_dot",
+      "toolz_interpose_empty_sequence"
+    ],
+    "rft_losses_vs_stock": [
+      "iso8601_format_check_function"
+    ],
+    "rft_gains_vs_pilot": [
+      "pathvalidate_windows_filepath_trailing_dot"
+    ],
+    "rft_losses_vs_pilot": [
+      "iso8601_format_check_function"
+    ],
+    "solve_gains_vs_stock": [
+      "toolz_interpose_empty_sequence"
+    ],
+    "solve_losses_vs_stock": [
+      "iso8601_format_check_function"
+    ],
+    "solve_gains_vs_pilot": [],
+    "solve_losses_vs_pilot": [
+      "iso8601_format_check_function"
+    ]
+  },
+  "mined_proposals": {
+    "stock": 160,
+    "pilot": 160,
+    "rft": 160,
+    "solve": 160
+  },
+  "timings": {
+    "controls_seconds": 10.8,
+    "stock_pilot_seconds": 310.1,
+    "rft_seconds": 155.1,
+    "solve_seconds": 140.7
+  },
+  "elapsed_seconds": 619.3
+}

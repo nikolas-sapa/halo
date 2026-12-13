@@ -6,8 +6,8 @@ from witness_rl_reward import Rewarder, cache_dir, classify, load_lock, valid
 
 def extracted_name(row):
     base=row['filename'][:-4]
-    prefix=row['pkg'].replace('-','_')+'-'
-    if base.lower().startswith(prefix.lower()): return base[len(prefix):]
+    marker='-'+row['version']+'-'
+    if marker in base: return base[base.index(marker)+1:]
     raise KeyError(f"cannot map {row['filename']}")
 
 def extract_wheel(blob,dest):

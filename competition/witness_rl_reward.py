@@ -70,10 +70,8 @@ def load_lock(path):
 
 def cache_dir(root,row):
     base=row['filename'][:-4]
-    prefixes=[row['pkg'].replace('-','_')+'-',row['pkg'].replace('-','_').lower()+'-',row['pkg']+'-']
-    for prefix in prefixes:
-        if base.startswith(prefix): return Path(root)/row['pkg']/base[len(prefix):]
-        if base.lower().startswith(prefix.lower()): return Path(root)/row['pkg']/base[len(prefix):]
+    marker='-'+row['version']+'-'
+    if marker in base: return Path(root)/row['pkg']/base[base.index(marker)+1:]
     raise KeyError(f"cannot map {row['filename']} to extracted cache")
 
 def tar_b64(path):
