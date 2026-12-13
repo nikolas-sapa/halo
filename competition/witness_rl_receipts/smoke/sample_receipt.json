@@ -1,0 +1,12 @@
+{
+  "rc": 0,
+  "stdout": "{\"cases\": 379, \"completions\": 6064, \"ready_seconds\": 198.0, \"sample_seconds\": 19.4, \"total_seconds\": 217.4}\n",
+  "stderr": "",
+  "elapsed_seconds": 217.5,
+  "sample_bytes": 786229,
+  "modal_app_wall_seconds": 232.4,
+  "returned_file_previews": {
+    "prompts.jsonl": "{\"id\": \"charset_normalizer_member_added_charset_normalizer_md_suspiciouskatakanaplugin_3_5_0\", \"prompt\": \"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nGive the name of a public attribute of charset_normalizer.md. The newer release adds one documented as \\\"Detect implausible halfwidth Katakana and uncommon CJK combinations\\\". The older release lacks it. ArabicIsolatedFormPlugin, the neutral input, exists in both. A neutral input is \\\"ArabicIsolatedFormPlugin\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"}\n{\"id\": \"charset_normalizer_member_removed_charset_normalizer_api_is_multi_byte_encoding_3_5_3\", \"prompt\": \"Propose one input to a Python API that e",
+    "vllm_server.log": "(APIServer pid=12) INFO 12-13 13:31:03 [api_utils.py:347] \n(APIServer pid=12) INFO 12-13 13:31:03 [api_utils.py:347]        \u2588     \u2588     \u2588\u2584   \u2584\u2588\n(APIServer pid=12) INFO 12-13 13:31:03 [api_utils.py:347]  \u2584\u2584 \u2584\u2588 \u2588     \u2588     \u2588 \u2580\u2584\u2580 \u2588  version 0.32.0\n(APIServer pid=12) INFO 12-13 13:31:03 [api_utils.py:347]   \u2588\u2584\u2588\u2580 \u2588     \u2588     \u2588     \u2588  model   mistralai/Ministral-3-8B-Instruct-2512-BF16\n(APIServer pid=12) INFO 12-13 13:31:03 [api_utils.py:347]    \u2580\u2580  \u2580\u2580\u2580\u2580\u2580 \u2580\u2580\u2580\u2580\u2580 \u2580     \u2580\n(APIServer pid=12) INFO 12-13 13:31:03 [api_utils.py:347] \n(APIServer pid=12) INFO 12-13 13:31:03 [api_utils.py:286] non-default args: {'model_tag': 'mistralai/Ministral-3-8B-Instruct-2512-BF16', 'lora_modules': [LoRAModulePath(name='witness-pilot-v3', path='/adapter', base_model_name=None, is_3d_lora_weight=False)], 'host': '127.0.0.1', 'port': 19833, 'model': 'mistralai/Ministral-3-8B-Instruct-2512-BF16', 'dtype': 'bfloat16', 'revision': 'fb3313d27dd71163eb24636a1845883489b542f2', 'max_model_len': 4096, 'enable_lora': True}\n"
+  }
+}

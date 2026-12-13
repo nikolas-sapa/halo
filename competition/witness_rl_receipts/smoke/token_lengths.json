@@ -1,0 +1,8 @@
+{
+  "prompt_max": 726,
+  "prompt_mean": 685.7546174142481,
+  "prompt_p95": 704,
+  "completion_max": 68,
+  "completion_mean": 8.160455145118734,
+  "completion_p95": 14
+}

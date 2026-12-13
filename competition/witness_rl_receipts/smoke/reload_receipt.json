@@ -1,0 +1,8 @@
+{
+  "rc": 0,
+  "checkpoint": "/rl-artifacts/rl/smoke/checkpoint-20261213133159",
+  "response": "{\"text\":\"yes\"}",
+  "elapsed_seconds": 207.9,
+  "server_tail": "ods: POST\n(APIServer pid=4) INFO 12-13 13:40:32 [launcher.py:195] Route: /v1/chat/completions/derender, Methods: POST\n(APIServer pid=4) INFO 12-13 13:40:32 [launcher.py:195] Route: /v1/completions/derender, Methods: POST\n(APIServer pid=4) INFO 12-13 13:40:32 [launcher.py:195] Route: /inference/v1/generate, Methods: POST\n(APIServer pid=4) INFO 12-13 13:40:32 [launcher.py:195] Route: /inference/v1/abort_requests, Methods: POST\nINFO:     Started server process [4]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     127.0.0.1:22021 - \"GET /v1/models HTTP/1.1\" 200 OK\n(APIServer pid=4) WARNING 12-13 13:40:33 [input_processor.py:289] vLLM has deprecated support for supporting different tokenizers for different LoRAs. By default, vLLM uses base model's tokenizer. If you are using a LoRA with its own tokenizer, consider specifying `--tokenizer [lora_path]` to use the LoRA tokenizer.\nINFO:     127.0.0.1:20662 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK\n",
+  "modal_app_wall_seconds": 221.3
+}
