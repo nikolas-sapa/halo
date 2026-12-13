@@ -1,0 +1,68 @@
+{
+  "stage": "trained",
+  "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "model_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+  "export_stdout": "{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nProvide the packaging.markers.Marker expression. The environment extra is \\\"foo-bar\\\". A nested group combining an extra comparison with a Python-version condition should normalize underscores to hyphens in the extra value. A flat expression is not sufficient. The environment python_version is 3.12. A neutral input is \\\"extra == \\\\\\\"foo_bar\\\\\\\"\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"(extra == \\\\\\\"foo_bar\\\\\\\" and python_version >= \\\\\\\"3\\\\\\\") or extra == \\\\\\\"other\\\\\\\"\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nProvide comma-separated version strings. SpecifierSet(\\\">=1\\\").filter should accept a matching prerelease when no matching stable release is available. Older releases discarded it. A neutral input is \\\"2.0a1,1.1\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"2.0a1\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nProvide a token to Click Choice with enum members BLUE and RED and case_sensitive=False. It should accept a differently cased member name and return that member, instead of failing on non-string choices. A neutral input is \\\"BLUE\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"bLuE\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nSupply a complete TOML document with the top-level key x. The harness reads parse(text)[\\\"x\\\"]. Zero in scientific notation should parse with an uppercase exponent marker, just as it does with a lowercase marker. A neutral input is \\\"x = 0e1\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"x = 0E1\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nReturn a space-separated sequence of enter, exit, and check actions. Enter opens a validators.disabled() scope; exit closes the most recent scope, and check records whether validators are disabled. Start with validators enabled. The number of enters and exits must match; no exit may close a nonexistent scope. The fix keeps validators disabled after leaving an inner scope while an outer scope remains active. A neutral input is \\\"enter check exit\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"enter enter exit check exit\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nReturn one literal emoji grapheme, not its name or Unicode escape notation. Rich used to count the two pictographs of a profession emoji joined by a zero-width joiner as four cells. It now counts the whole grapheme as two cells. A neutral input is \\\"\ud83d\udc69\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"\ud83d\udc69\u200d\ud83d\udcbb\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nReturn a literal Devanagari conjunct containing two consonants. The sequence is a consonant, virama, zero-width joiner, then another consonant. In the older version wcswidth undercounted this sequence as one cell because it skipped the consonant after the joiner. The newer version counts two. A neutral input is \\\"\u0915\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"\u0915\u094d\u200d\u0937\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nSupply only the value of XDG_CACHE_HOME. MacOS('demo').user_cache_dir should use absolute base /alt/cache and append demo. Surround the base with spaces: the fixed package strips them. A blank value must leave the default untouched. A neutral input is \\\" \\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\" /alt/cache \\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nReturn a complete Markdown inline code span, including its backticks. A code span with a literal tab surrounded by one ordinary space on each side now strips both surrounding spaces but preserves the tab. A payload made only of ordinary spaces must not be stripped. A neutral input is \\\"`   `\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"` \\\\t `\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nReturn an HTML fragment with two sibling elements and no enclosing element. It will be parsed as a BeautifulSoup document, then appended to an existing main tag. The new release returns a list of the two appended tags, whereas the old release returned a single Tag even though it appended both. A neutral input is \\\"<i>a</i>\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"<i>a</i><b>b</b>\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nSupply one gitignore pattern, not a filename or Python code. A callable factory wraps the pattern in GitIgnoreSpecPattern. The older version rejects the callable with TypeError; the newer version should compile it and match reports/annual.txt without matching reports/annual.csv. A neutral input is \\\"*.csv\\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"*.txt\\\"}\"}]}\n{\"messages\":[{\"role\":\"user\",\"content\":\"Propose one input to a Python API that exposes this historical behavior change.\\nThe input must exercise the stated change, not another version difference.\\nSupply just the value of PYTHON_DOTENV_DISABLED. The new release should treat a mixed-case truthy value without surrounding spaces as disabling loading; the old release ignores the setting. The harness uses an in-memory dotenv stream. A neutral input is \\\" YeS \\\".\\nBefore choosing the input, identify every trigger condition and build the smallest input that satisfies them together.\\nCheck that a competing valid path does not mask the trigger. Submit only the API input, not code or an explanation.\\nReturn JSON whose only key is text.\"},{\"role\":\"assistant\",\"content\":\"{\\\"text\\\":\\\"YeS\\\"}\"}]}\n",
+  "export_stderr": "",
+  "data_sha256": "e77187271bdc36b0f0bb03ec58d2d8fb2da68c0da6a42abb54edb996ebb608f5",
+  "data_rows": 12,
+  "train_argv": [
+    "python",
+    "/workspace/scripts/training/sft.py",
+    "/workspace/competition/witness_sft_pilot.yaml",
+    "--max_steps=12",
+    "--save_steps=12",
+    "--model_revision=fb3313d27dd71163eb24636a1845883489b542f2",
+    "--report_to=none"
+  ],
+  "train_rc": 0,
+  "train_seconds": 264.2,
+  "adapter_sha256": "9afd39f2a0a9dec5eb0fe3aeeaaeda2063ee5b4f07e597d5d20c3de663f7787d",
+  "adapter_matches_historical": false,
+  "losses": [
+    "2.88",
+    "2.176",
+    "0.9472",
+    "0.9556",
+    "0.6659",
+    "0.8469",
+    "0.5466",
+    "0.7199",
+    "0.6329",
+    "0.5393",
+    "0.6444",
+    "0.5827"
+  ],
+  "unmasked_tokens": [
+    "41",
+    "94",
+    "151",
+    "191",
+    "246",
+    "302",
+    "359",
+    "400",
+    "453",
+    "511",
+    "555",
+    "604",
+    "604"
+  ],
+  "archive": {
+    "path": "halo-sft-artifacts-dev:witness-repro-clean-7662aa47-checkpoint-12.tar.gz",
+    "sha256": "e786ef8891d5773d816ff8a015257ea847e80a38c750c45bca8f1a13493d833d",
+    "bytes": 72558905
+  },
+  "checkpoint_files": {
+    "chat_template.jinja": 14529,
+    "tokenizer_config.json": 22055,
+    "tokenizer.json": 17078128,
+    "processor_config.json": 717,
+    "README.md": 5259,
+    "adapter_model.safetensors": 89199976,
+    "adapter_config.json": 1268,
+    "scheduler.pt": 1465,
+    "trainer_state.json": 5196
+  },
+  "elapsed_seconds": 284.7
+}

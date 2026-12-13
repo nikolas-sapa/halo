@@ -1,0 +1,31 @@
+{
+  "rc": 0,
+  "function_elapsed_seconds": 300.4,
+  "modal_app_wall_seconds": 355.3,
+  "returned_files": {
+    "adapter_dir.path": 23,
+    "adapter_model.sha256": 65,
+    "controls.jsonl": 2495,
+    "controls.stderr.log": 89,
+    "download_adapter.py": 1807,
+    "seed42_adapter.jsonl": 5782,
+    "seed42_adapter.stderr.log": 136,
+    "seed42_stock.jsonl": 5851,
+    "seed42_stock.stderr.log": 136,
+    "seed43_adapter.jsonl": 5782,
+    "seed43_adapter.stderr.log": 136,
+    "seed43_stock.jsonl": 5851,
+    "seed43_stock.stderr.log": 136,
+    "seed44_adapter.jsonl": 5795,
+    "seed44_adapter.stderr.log": 136,
+    "seed44_stock.jsonl": 5851,
+    "seed44_stock.stderr.log": 136,
+    "summarize_repro.py": 3845,
+    "summary.json": 14267,
+    "summary.txt": 2419,
+    "vllm_server.log": 70544,
+    "wait_for_models.py": 348,
+    "wheel_cache.path": 63
+  },
+  "stderr_tail": ""
+}

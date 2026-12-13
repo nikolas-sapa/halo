@@ -1,0 +1,49 @@
+{
+  "train": {
+    "stage": "trained",
+    "data_sha256": "e77187271bdc36b0f0bb03ec58d2d8fb2da68c0da6a42abb54edb996ebb608f5",
+    "data_rows": 12,
+    "train_seconds": 264.2,
+    "adapter_sha256": "9afd39f2a0a9dec5eb0fe3aeeaaeda2063ee5b4f07e597d5d20c3de663f7787d",
+    "adapter_matches_historical": false,
+    "elapsed_seconds": 284.7,
+    "archive": {
+      "path": "halo-sft-artifacts-dev:witness-repro-clean-7662aa47-checkpoint-12.tar.gz",
+      "sha256": "e786ef8891d5773d816ff8a015257ea847e80a38c750c45bca8f1a13493d833d",
+      "bytes": 72558905
+    }
+  },
+  "eval": {
+    "stage": "scored",
+    "rc": 0,
+    "function_elapsed_seconds": 275.2,
+    "modal_app_wall_seconds": 297.0,
+    "returned_files": {
+      "adapter_dir.path": 54,
+      "adapter_model.sha256": 65,
+      "controls.jsonl": 2495,
+      "controls.stderr.log": 89,
+      "download_adapter.py": 1807,
+      "seed42_adapter.jsonl": 5811,
+      "seed42_adapter.stderr.log": 136,
+      "seed42_stock.jsonl": 5851,
+      "seed42_stock.stderr.log": 136,
+      "seed43_adapter.jsonl": 5811,
+      "seed43_adapter.stderr.log": 136,
+      "seed43_stock.jsonl": 5851,
+      "seed43_stock.stderr.log": 136,
+      "seed44_adapter.jsonl": 5811,
+      "seed44_adapter.stderr.log": 136,
+      "seed44_stock.jsonl": 5851,
+      "seed44_stock.stderr.log": 136,
+      "summarize_repro.py": 3848,
+      "summary.json": 14396,
+      "summary.txt": 2419,
+      "vllm_server.log": 67427,
+      "wait_for_models.py": 348,
+      "wheel_cache.path": 72
+    },
+    "stderr_tail": ""
+  },
+  "total_driver_wall_seconds": 632.3
+}

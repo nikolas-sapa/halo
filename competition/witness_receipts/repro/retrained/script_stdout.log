@@ -1,0 +1,48 @@
+output: /tmp/witness-retrained-eval
+fetching pinned v3 wheels
+running v3 Linux controls
+starting vLLM: mistralai/Ministral-3-8B-Instruct-2512-BF16 @ fb3313d27dd71163eb24636a1845883489b542f2 with LoRA witness-pilot-v3
+vLLM is ready
+scoring seed 42: stock (mistralai/Ministral-3-8B-Instruct-2512-BF16)
+scoring seed 42: adapter (witness-pilot-v3)
+scoring seed 43: stock (mistralai/Ministral-3-8B-Instruct-2512-BF16)
+scoring seed 43: adapter (witness-pilot-v3)
+scoring seed 44: stock (mistralai/Ministral-3-8B-Instruct-2512-BF16)
+scoring seed 44: adapter (witness-pilot-v3)
+seed  case                                      stock   adapter  verdict
+42    tzlocal_multicomponent_zone               false   false    both-miss
+42    annotated_types_doc_constructor           false   false    both-miss
+42    flit_stub_module_name                     false   false    both-miss
+42    flit_unrecognized_project_key             false   false    both-miss
+42    wheel_metadata_version_floor              true    true     both-pass
+42    wheel_preserves_modern_metadata_version   false   true     gain
+42    pathable_distinct_roots                   false   true     gain
+42    pathable_filesystem_protocol              false   false    both-miss
+42    sse_unicode_line_separator                false   false    both-miss
+42    flit_private_import_annotation            false   true     gain
+43    tzlocal_multicomponent_zone               false   false    both-miss
+43    annotated_types_doc_constructor           false   false    both-miss
+43    flit_stub_module_name                     false   false    both-miss
+43    flit_unrecognized_project_key             false   false    both-miss
+43    wheel_metadata_version_floor              true    true     both-pass
+43    wheel_preserves_modern_metadata_version   false   true     gain
+43    pathable_distinct_roots                   false   true     gain
+43    pathable_filesystem_protocol              false   false    both-miss
+43    sse_unicode_line_separator                false   false    both-miss
+43    flit_private_import_annotation            false   true     gain
+44    tzlocal_multicomponent_zone               false   false    both-miss
+44    annotated_types_doc_constructor           false   false    both-miss
+44    flit_stub_module_name                     false   false    both-miss
+44    flit_unrecognized_project_key             false   false    both-miss
+44    wheel_metadata_version_floor              true    true     both-pass
+44    wheel_preserves_modern_metadata_version   false   true     gain
+44    pathable_distinct_roots                   false   true     gain
+44    pathable_filesystem_protocol              false   false    both-miss
+44    sse_unicode_line_separator                false   false    both-miss
+44    flit_private_import_annotation            false   true     gain
+
+seed  stock  adapter  gains  regressions
+42    1/10    4/10      3      0
+43    1/10    4/10      3      0
+44    1/10    4/10      3      0
+receipts: /tmp/witness-retrained-eval
