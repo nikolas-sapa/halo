@@ -39,6 +39,35 @@ The repeats produced identical verdicts on one checkpoint. They do not
 measure variation across training runs or performance on other packages.
 The [receipts](witness_receipts/) include the misses on every seed.
 
+## Fresh holdouts
+
+The v3 gain did not carry over to a later split. V9 holds 20 new
+handwritten cases from 10 packages. At seed 42, stock solved 11 and
+the adapter 10, with one gain and two losses. M-holdout holds 153 cases
+mined from 49 other packages, and both solved 11. Every case on both
+splits passed its controls before scoring. Read the v3 result as a gain
+on that split, not as a general improvement.
+
+## Verified-reward training
+
+To train on far more than 12 examples, a case factory diffs the public
+API of consecutive PyPI releases, turns each added or removed name or
+parameter into a case, and keeps it only if its controls pass when run
+against both wheels. It produced 379 training cases from 65 packages.
+The adapter drew 16 answers per case on vLLM, and Halo's Modal sandbox
+backend ran every answer against both releases: 6,064 answers, with all
+758 positive and neutral controls scoring as expected. Halo offline
+GRPO then trained a new adapter on the 311 groups with mixed rewards.
+
+It did not pass the promotion rule we fixed before training. On v9 it
+solved 2 of 20, against 10 for the adapter it started from; its inputs
+drifted to look-alike Unicode characters. On m-holdout it solved 14 of
+153, three more than either other model. Only 54 of the 311 groups held
+a correct answer, and training had no KL anchor; we think that is the
+likely cause, but did not isolate it. The
+[plan](witness_rl_plan.md) records both rules and results, and the
+[receipts](witness_rl_receipts/) hold every answer and verdict.
+
 ## Reproduction
 
 `bash competition/witness_reproduce.sh --out /tmp/witness-reproduce`
