@@ -33,13 +33,18 @@ include the two earlier synthetic-data runs.
 ## How to reproduce
 
 ```bash
-python /workspace/scripts/training/sft.py /workspace/competition/witness_sft_pilot.yaml \
-  --max_steps=12 --save_steps=12 --model_revision=fb3313d27dd71163eb24636a1845883489b542f2
+bash competition/witness_reproduce.sh --out /tmp/witness-reproduce
 ```
 
-Run training in a scratch directory containing `witness_train.jsonl`.
-The [pilot protocol](witness_sft_pilot.md#historical-pilot) shows how to
-export that file and score the base and adapter separately. The
+On one H100 in the public vLLM 0.32.0 image, the script needs no token.
+It fetches the pinned wheels and a pinned Node.js wheel, checks the
+controls, serves the base with the adapter and scores both arms at
+seeds 42, 43 and 44. `WITNESS_ADAPTER` names the adapter repository
+or a local directory. Run from a fresh clone, it matched every frozen
+verdict. To retrain, run the `finetune.command` in the manifest on the
+`witness_train.jsonl` export described in the
+[pilot protocol](witness_sft_pilot.md#historical-pilot). An adapter
+retrained from a fresh clone gave the same scores. The
 [receipts](witness_receipts/) record every proposal and verdict.
 
 ## What it builds on
