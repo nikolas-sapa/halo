@@ -56,12 +56,79 @@ export HF_HUB_DISABLE_IMPLICIT_TOKEN=1
 export HF_HOME="$out/hf"
 export TMPDIR="$out/tmp"
 
-for cmd in node python3.12 vllm; do
+for cmd in python3.12 vllm; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "missing required command in the Halo/vLLM image: $cmd" >&2
     exit 127
   fi
 done
+
+cat > "$out/setup_node.py" <<'PY'
+import hashlib
+import json
+import shutil
+import stat
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path, PurePosixPath
+
+PINNED_SHA256 = "4196a947bcc883f2003ab101762d729f3e99b5e86b75bd09151563403e2eceb8"
+FILENAME = "nodejs_wheel_binaries-24.19.0-py2.py3-none-manylinux_2_28_x86_64.whl"
+API = "https://pypi.org/pypi/nodejs_wheel_binaries/24.19.0/json"
+
+dest = Path(sys.argv[1])
+archive = dest / FILENAME
+dest.mkdir(parents=True, exist_ok=True)
+with urllib.request.urlopen(API, timeout=60) as response:
+    metadata = json.load(response)
+rows = [row for row in metadata["urls"] if row.get("filename") == FILENAME]
+if len(rows) != 1:
+    raise SystemExit(f"PyPI JSON does not list exactly one {FILENAME}")
+row = rows[0]
+if row["digests"]["sha256"] != PINNED_SHA256:
+    raise SystemExit("PyPI JSON sha256 does not match the pin")
+with urllib.request.urlopen(row["url"], timeout=300) as response:
+    blob = response.read()
+if hashlib.sha256(blob).hexdigest() != PINNED_SHA256:
+    raise SystemExit("downloaded node wheel sha256 mismatch")
+archive.write_bytes(blob)
+node = dest / "nodejs_wheel/bin/node"
+if node.exists():
+    print(node.parent)
+    raise SystemExit(0)
+with zipfile.ZipFile(archive) as package:
+    for info in package.infolist():
+        name = info.filename
+        if name.startswith("/") or "\\" in name or ".." in PurePosixPath(name).parts:
+            raise SystemExit(f"refusing unsafe member path: {name!r}")
+        mode = info.external_attr >> 16
+        if stat.S_ISLNK(mode):
+            raise SystemExit(f"refusing symlink member: {name!r}")
+        if info.is_dir():
+            continue
+        target = dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with package.open(info) as src, open(target, "wb") as output:
+            shutil.copyfileobj(src, output)
+for relative in ("nodejs_wheel/bin/node", "nodejs_wheel/bin/npm", "nodejs_wheel/bin/npx", "nodejs_wheel/bin/corepack"):
+    path = dest / relative
+    if path.exists():
+        path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+if not node.is_file():
+    raise SystemExit("node wheel extraction did not produce nodejs_wheel/bin/node")
+print(node.parent)
+PY
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "node not found; fetching pinned nodejs_wheel_binaries wheel"
+  node_bin="$(python3.12 "$out/setup_node.py" "$out/node-runtime" | tail -n 1)"
+  export PATH="$node_bin:$PATH"
+fi
+if ! command -v node >/dev/null 2>&1; then
+  echo "missing required command after node wheel setup: node" >&2
+  exit 127
+fi
 
 cat > "$out/download_adapter.py" <<'PY'
 import json
