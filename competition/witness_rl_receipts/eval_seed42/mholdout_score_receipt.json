@@ -1,0 +1,7 @@
+{
+  "rc": 0,
+  "stdout": "{\"excluded_failed_controls\": [\"coolname_member_added_coolname_configurationerror_4_2_0\", \"coolname_member_added_coolname_loader_filter_config_5_0_0\", \"coolname_member_added_coolname_loader_save_config_as_module_5_0_0\", \"coolname_member_added_coolname_randomgenerator_render_5_0_0\", \"coolname_member_added_coolname_randomgenerator_write_5_0_0\"], \"pilot\": {\"cases\": 153, \"passed\": 11}, \"rl\": {\"cases\": 153, \"passed\": 14}, \"stock\": {\"cases\": 153, \"passed\": 11}}\n",
+  "stderr": "/usr/local/lib/python3.12/dist-packages/modal/client.py:364: UserWarning: The following credential settings are ignored inside containers: MODAL_TOKEN_ID, MODAL_TOKEN_SECRET\n  warnings.warn(\n",
+  "elapsed_seconds": 128.4,
+  "modal_app_wall_seconds": 139.2
+}

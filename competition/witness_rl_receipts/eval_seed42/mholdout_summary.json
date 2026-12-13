@@ -1,0 +1,21 @@
+{
+  "excluded_failed_controls": [
+    "coolname_member_added_coolname_configurationerror_4_2_0",
+    "coolname_member_added_coolname_loader_filter_config_5_0_0",
+    "coolname_member_added_coolname_loader_save_config_as_module_5_0_0",
+    "coolname_member_added_coolname_randomgenerator_render_5_0_0",
+    "coolname_member_added_coolname_randomgenerator_write_5_0_0"
+  ],
+  "pilot": {
+    "cases": 153,
+    "passed": 11
+  },
+  "rl": {
+    "cases": 153,
+    "passed": 14
+  },
+  "stock": {
+    "cases": 153,
+    "passed": 11
+  }
+}

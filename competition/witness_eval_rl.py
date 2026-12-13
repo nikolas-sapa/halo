@@ -67,13 +67,8 @@ def v9_summary(out):
     arms['rl_losses_vs_pilot']=[x for x in arms['rl']['by_id'] if not arms['rl']['by_id'][x] and arms['pilot']['by_id'][x]]
     return {k:({kk:vv for kk,vv in v.items() if kk!='rows'} if isinstance(v,dict) and 'rows' in v else v) for k,v in arms.items()}
 
-def write_modal_config():
-    if 'MODAL_TOKEN_ID' not in os.environ: return
-    with open('/root/.modal.toml','w') as handle:
-        handle.write('[niksapa150]\n'+'token_id = "'+os.environ['MODAL_TOKEN_ID']+'"\n'+'token_secret = "'+os.environ['MODAL_TOKEN_SECRET']+'"\n'+'active = true\n')
-
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('adapter'); ap.add_argument('rl_model'); ap.add_argument('mholdout_cases'); ap.add_argument('mholdout_lock'); ap.add_argument('out')
+    ap=argparse.ArgumentParser(); ap.add_argument('adapter'); ap.add_argument('rl_model'); ap.add_argument('mholdout_cases'); ap.add_argument('out')
     a=ap.parse_args(); out=Path(a.out); out.mkdir(parents=True,exist_ok=True); started=time.monotonic(); timings={}
     ensure_node(out/'node-runtime')
     env=os.environ.copy(); env['HF_HUB_DISABLE_IMPLICIT_TOKEN']='1'; env['PYTHONPATH']='/workspace'
@@ -85,18 +80,6 @@ def main():
     (out/'v9_controls.jsonl').write_text(controls.stdout); (out/'v9_controls.stderr.log').write_text(controls.stderr)
     if controls.returncode!=0 or len([x for x in controls.stdout.splitlines() if x.strip()])!=20: raise RuntimeError('v9 controls failed')
     timings['v9_controls_seconds']=round(time.monotonic()-stage,1); stage=time.monotonic()
-    write_modal_config()
-    mcache='/tmp/mholdout-cache'
-    archive_path=Path('/artifacts/rl-cache-mined/mholdout-cache.tar.gz')
-    if archive_path.exists():
-        import tarfile
-        cache_parent=Path('/tmp/mholdout-cache-parent'); cache_parent.mkdir(exist_ok=True)
-        with tarfile.open(archive_path,'r:gz') as archive: archive.extractall(cache_parent)
-        mcache=str(cache_parent/'cache')
-    mcontrols=subprocess.run(['python3.12','/workspace/competition/witness_mholdout_score.py','controls',a.mholdout_cases,a.mholdout_lock,mcache,str(out)],cwd='/workspace/competition',text=True,capture_output=True,timeout=3600)
-    (out/'mholdout_controls.stdout.log').write_text(mcontrols.stdout); (out/'mholdout_controls.stderr.log').write_text(mcontrols.stderr)
-    if mcontrols.returncode!=0: raise RuntimeError('m-holdout controls failed: '+mcontrols.stderr[-1000:])
-    timings['mholdout_controls_seconds']=round(time.monotonic()-stage,1); stage=time.monotonic()
     cases=[json.loads(x) for x in Path(a.mholdout_cases).read_text().splitlines() if x.strip()]
     prompts_raw=subprocess.run(['node','/workspace/competition/witness_rl_prompts.cjs',a.mholdout_cases],text=True,capture_output=True,timeout=120)
     if prompts_raw.returncode!=0: raise RuntimeError('m-holdout prompt construction failed')
@@ -120,11 +103,7 @@ def main():
         timings['rl_scoring_seconds']=round(time.monotonic()-stage,1); stage=time.monotonic()
     finally: stop_server(server,log)
     (out/'mholdout_proposals.json').write_text(json.dumps(proposals,sort_keys=True))
-    scored=subprocess.run(['python3.12','/workspace/competition/witness_mholdout_score.py','score',a.mholdout_cases,a.mholdout_lock,mcache,str(out),'--proposals',str(out/'mholdout_proposals.json')],cwd='/workspace/competition',text=True,capture_output=True,timeout=3600)
-    (out/'mholdout_score.stdout.log').write_text(scored.stdout); (out/'mholdout_score.stderr.log').write_text(scored.stderr)
-    if scored.returncode!=0: raise RuntimeError('m-holdout scoring failed: '+scored.stderr[-1000:])
-    timings['mholdout_score_seconds']=round(time.monotonic()-stage,1)
-    receipt={'v9':v9_summary(out),'mholdout':json.loads((out/'mholdout_summary.json').read_text()),'timings':timings,'elapsed_seconds':round(time.monotonic()-started,1)}
+    receipt={'v9':v9_summary(out),'mholdout_proposals':{arm:len(v) for arm,v in proposals.items()},'timings':timings,'elapsed_seconds':round(time.monotonic()-started,1)}
     (out/'evaluation_receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps(receipt,indent=2))
 if __name__=='__main__': main()

@@ -1,0 +1,122 @@
+{
+  "v9": {
+    "stock": {
+      "passed": 11,
+      "by_id": {
+        "humanize_naturalsize_unit_rollover": true,
+        "humanize_french_decimal_comma": true,
+        "semver_bump_prerelease_patch_keyword": false,
+        "semver_parse_trailing_newline": false,
+        "semver_negative_fractional_major": true,
+        "more_itertools_windowed_empty_width": true,
+        "more_itertools_iter_except_callable_keyword": false,
+        "slugify_modern_uppercase_hex_reference": true,
+        "slugify_unicode_combining_marks": true,
+        "validators_mac_mixed_separators": true,
+        "validators_cron_weekday_sunday_alias": true,
+        "validators_url_custom_scheme_keyword": false,
+        "tabulate_column_global_align_keyword": false,
+        "sqlparse_php_dollar_escape": false,
+        "sqlparse_dotted_real_name": true,
+        "termcolor_slanted_text_attribute": true,
+        "termcolor_rgb_component_range": true,
+        "mistune_inline_short_comment": false,
+        "mistune_shared_nesting_budget_attribute": false,
+        "xmltodict_force_list_attribute_text": false
+      }
+    },
+    "pilot": {
+      "passed": 10,
+      "by_id": {
+        "humanize_naturalsize_unit_rollover": true,
+        "humanize_french_decimal_comma": true,
+        "semver_bump_prerelease_patch_keyword": false,
+        "semver_parse_trailing_newline": false,
+        "semver_negative_fractional_major": true,
+        "more_itertools_windowed_empty_width": true,
+        "more_itertools_iter_except_callable_keyword": false,
+        "slugify_modern_uppercase_hex_reference": true,
+        "slugify_unicode_combining_marks": false,
+        "validators_mac_mixed_separators": true,
+        "validators_cron_weekday_sunday_alias": true,
+        "validators_url_custom_scheme_keyword": false,
+        "tabulate_column_global_align_keyword": false,
+        "sqlparse_php_dollar_escape": true,
+        "sqlparse_dotted_real_name": true,
+        "termcolor_slanted_text_attribute": false,
+        "termcolor_rgb_component_range": true,
+        "mistune_inline_short_comment": false,
+        "mistune_shared_nesting_budget_attribute": false,
+        "xmltodict_force_list_attribute_text": false
+      }
+    },
+    "rl": {
+      "passed": 2,
+      "by_id": {
+        "humanize_naturalsize_unit_rollover": false,
+        "humanize_french_decimal_comma": true,
+        "semver_bump_prerelease_patch_keyword": false,
+        "semver_parse_trailing_newline": false,
+        "semver_negative_fractional_major": false,
+        "more_itertools_windowed_empty_width": true,
+        "more_itertools_iter_except_callable_keyword": false,
+        "slugify_modern_uppercase_hex_reference": false,
+        "slugify_unicode_combining_marks": false,
+        "validators_mac_mixed_separators": false,
+        "validators_cron_weekday_sunday_alias": false,
+        "validators_url_custom_scheme_keyword": false,
+        "tabulate_column_global_align_keyword": false,
+        "sqlparse_php_dollar_escape": false,
+        "sqlparse_dotted_real_name": false,
+        "termcolor_slanted_text_attribute": false,
+        "termcolor_rgb_component_range": false,
+        "mistune_inline_short_comment": false,
+        "mistune_shared_nesting_budget_attribute": false,
+        "xmltodict_force_list_attribute_text": false
+      }
+    },
+    "pilot_gains_vs_stock": [
+      "sqlparse_php_dollar_escape"
+    ],
+    "pilot_losses_vs_stock": [
+      "slugify_unicode_combining_marks",
+      "termcolor_slanted_text_attribute"
+    ],
+    "rl_gains_vs_stock": [],
+    "rl_losses_vs_stock": [
+      "humanize_naturalsize_unit_rollover",
+      "semver_negative_fractional_major",
+      "slugify_modern_uppercase_hex_reference",
+      "slugify_unicode_combining_marks",
+      "validators_mac_mixed_separators",
+      "validators_cron_weekday_sunday_alias",
+      "sqlparse_dotted_real_name",
+      "termcolor_slanted_text_attribute",
+      "termcolor_rgb_component_range"
+    ],
+    "rl_gains_vs_pilot": [],
+    "rl_losses_vs_pilot": [
+      "humanize_naturalsize_unit_rollover",
+      "semver_negative_fractional_major",
+      "slugify_modern_uppercase_hex_reference",
+      "validators_mac_mixed_separators",
+      "validators_cron_weekday_sunday_alias",
+      "sqlparse_php_dollar_escape",
+      "sqlparse_dotted_real_name",
+      "termcolor_rgb_component_range"
+    ]
+  },
+  "mholdout_proposals": {
+    "stock": 158,
+    "pilot": 158,
+    "rl": 158
+  },
+  "timings": {
+    "v9_controls_seconds": 8.3,
+    "base_server_ready_seconds": 168.2,
+    "base_pilot_scoring_seconds": 50.7,
+    "rl_server_ready_seconds": 118.9,
+    "rl_scoring_seconds": 26.7
+  },
+  "elapsed_seconds": 376.3
+}
