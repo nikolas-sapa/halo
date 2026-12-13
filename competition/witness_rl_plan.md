@@ -1,0 +1,47 @@
+# Verified-reward experiment plan
+
+Fixed on 2026-12-12 before any mined case, sample or adapter in this
+experiment existed. The submission candidate stays `witness-pilot-v3`
+unless this experiment meets the promotion rule below.
+
+## Question
+
+Every earlier recipe trained on at most 27 handwritten rows. Can rewards
+from executing both pinned releases replace handwritten answers, so the
+model learns from many more verified cases than we can write by hand?
+
+## Recipe
+
+1. Case factory. Diff the public API of consecutive releases of Python
+   packages that appear in no earlier training set, development set or
+   scored split, and in no v9 package. Turn each removed or added name,
+   and each added or removed parameter, into a case with a fixed harness
+   (`hasattr` or `inspect.signature`), a positive input and a neutral
+   input. Keep a case only if both controls pass on the pinned wheels.
+   The rule text comes from a fixed template; no model writes it.
+2. Sampling. Serve the pinned BF16 base with the `witness-pilot-v3`
+   adapter on vLLM and draw 16 completions per case at temperature 1.0
+   with the original trigger prompt.
+3. Rewards. Execute every completion against both releases in Halo's
+   Modal sandbox backend. Reward 1.0 when the input produces the
+   specified old and new results, 0.1 when it runs on both releases
+   without the change, 0.0 otherwise. Keep only groups with mixed rewards.
+4. Training. Merge `witness-pilot-v3` into the base, then train a new
+   LoRA on the merged weights with Halo offline GRPO (`loss_type: dapo`,
+   `kl_beta: 0`) for one epoch over the kept groups.
+
+## Evaluation
+
+V9 holds 20 new handwritten cases from at least 10 packages absent from
+every earlier split, every training export and the mined pool. Its
+controls pass before any arm is scored. Three arms run in one H100 job
+with vLLM 0.32.0, a 4096-token context, greedy decoding, seed 42, one
+proposal per case and the original trigger prompt: stock BF16,
+`witness-pilot-v3` and the RL adapter.
+
+Promote the RL adapter only if, at seed 42, it solves at least 3 more
+v9 cases than `witness-pilot-v3`, with gains in at least 2 packages.
+Losses are reported but do not veto on their own. A qualifying result
+is repeated at seeds 43 and 44, and the RL adapter is then also scored
+on the frozen v3 split for reporting only. Nothing in v3 to v9 is used
+to train or tune this recipe.
