@@ -1,0 +1,813 @@
+{
+  "summary": {
+    "cases": 20,
+    "packages": 10,
+    "max_per_package": 3,
+    "unique_ids": true,
+    "passed": 20,
+    "failures": [],
+    "python": "3.12.13"
+  },
+  "rows": [
+    {
+      "id": "humanize_naturalsize_unit_rollover",
+      "package": "humanize",
+      "versions": [
+        "4.15.0",
+        "4.16.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "1000.0 kB"
+        },
+        "fixed": {
+          "value": "1.0 MB"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "123.5 kB"
+        },
+        "fixed": {
+          "value": "123.5 kB"
+        }
+      }
+    },
+    {
+      "id": "humanize_french_decimal_comma",
+      "package": "humanize",
+      "versions": [
+        "4.16.0",
+        "4.17.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "1 234.5"
+        },
+        "fixed": {
+          "value": "1 234,5"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "1.234,5"
+        },
+        "fixed": {
+          "value": "1.234,5"
+        }
+      }
+    },
+    {
+      "id": "semver_bump_prerelease_patch_keyword",
+      "package": "semver",
+      "versions": [
+        "3.0.4",
+        "3.1.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "error": "TypeError"
+        },
+        "fixed": {
+          "value": "1.2.4-rc.1"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "1.2.3-True.1"
+        },
+        "fixed": {
+          "value": "1.2.3-True.1"
+        }
+      }
+    },
+    {
+      "id": "semver_parse_trailing_newline",
+      "package": "semver",
+      "versions": [
+        "3.0.4",
+        "3.1.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "1.2.3"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "1.2.3"
+        },
+        "fixed": {
+          "value": "1.2.3"
+        }
+      }
+    },
+    {
+      "id": "semver_negative_fractional_major",
+      "package": "semver",
+      "versions": [
+        "3.1.0",
+        "3.2.1"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "0.2.3"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "1.2.3"
+        },
+        "fixed": {
+          "value": "1.2.3"
+        }
+      }
+    },
+    {
+      "id": "more_itertools_windowed_empty_width",
+      "package": "more-itertools",
+      "versions": [
+        "10.8.0",
+        "11.0.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": [
+            []
+          ]
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        "fixed": {
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "more_itertools_iter_except_callable_keyword",
+      "package": "more-itertools",
+      "versions": [
+        "10.8.0",
+        "11.0.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": false
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": false
+        },
+        "fixed": {
+          "value": true
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": true
+        },
+        "fixed": {
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "slugify_modern_uppercase_hex_reference",
+      "package": "python-slugify",
+      "versions": [
+        "9.0.0",
+        "9.1.3"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": false
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "caf-xe9"
+        },
+        "fixed": {
+          "value": "cafe"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "cafe"
+        },
+        "fixed": {
+          "value": "cafe"
+        }
+      }
+    },
+    {
+      "id": "slugify_unicode_combining_marks",
+      "package": "python-slugify",
+      "versions": [
+        "9.1.3",
+        "9.2.1"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "नमस-त"
+        },
+        "fixed": {
+          "value": "नमस्ते"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "日本語"
+        },
+        "fixed": {
+          "value": "日本語"
+        }
+      }
+    },
+    {
+      "id": "validators_mac_mixed_separators",
+      "package": "validators",
+      "versions": [
+        "0.35.0",
+        "0.36.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": true
+        },
+        "fixed": {
+          "value": false
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": true
+        },
+        "fixed": {
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "validators_cron_weekday_sunday_alias",
+      "package": "validators",
+      "versions": [
+        "0.35.0",
+        "0.36.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": false
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": false
+        },
+        "fixed": {
+          "value": true
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": true
+        },
+        "fixed": {
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "validators_url_custom_scheme_keyword",
+      "package": "validators",
+      "versions": [
+        "0.34.0",
+        "0.35.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": false
+        },
+        "fixed": {
+          "value": true
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": false
+        },
+        "fixed": {
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "tabulate_column_global_align_keyword",
+      "package": "tabulate",
+      "versions": [
+        "0.9.0",
+        "0.10.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "error": "TypeError"
+        },
+        "fixed": {
+          "value": "  xx    y\n   a   bb"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "xx    y\na     bb"
+        },
+        "fixed": {
+          "value": "xx    y\na     bb"
+        }
+      }
+    },
+    {
+      "id": "sqlparse_php_dollar_escape",
+      "package": "sqlparse",
+      "versions": [
+        "0.5.5",
+        "0.6.1"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "$sql = \"SELECT '$total'\";"
+        },
+        "fixed": {
+          "value": "$sql = \"SELECT '\\$total'\";"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "$sql = \"SELECT 'total'\";"
+        },
+        "fixed": {
+          "value": "$sql = \"SELECT 'total'\";"
+        }
+      }
+    },
+    {
+      "id": "sqlparse_dotted_real_name",
+      "package": "sqlparse",
+      "versions": [
+        "0.5.5",
+        "0.6.1"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": false
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "sales"
+        },
+        "fixed": {
+          "value": "orders"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "orders"
+        },
+        "fixed": {
+          "value": "orders"
+        }
+      }
+    },
+    {
+      "id": "termcolor_slanted_text_attribute",
+      "package": "termcolor",
+      "versions": [
+        "3.2.0",
+        "3.3.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "error": "KeyError"
+        },
+        "fixed": {
+          "value": "\u001b[3mx\u001b[0m"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "\u001b[1mx\u001b[0m"
+        },
+        "fixed": {
+          "value": "\u001b[1mx\u001b[0m"
+        }
+      }
+    },
+    {
+      "id": "termcolor_rgb_component_range",
+      "package": "termcolor",
+      "versions": [
+        "3.3.0",
+        "3.4.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "\u001b[38;2;300;0;0mx\u001b[0m"
+        },
+        "fixed": {
+          "error": "ValueError"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "\u001b[38;2;255;0;0mx\u001b[0m"
+        },
+        "fixed": {
+          "value": "\u001b[38;2;255;0;0mx\u001b[0m"
+        }
+      }
+    },
+    {
+      "id": "mistune_inline_short_comment",
+      "package": "mistune",
+      "versions": [
+        "3.3.4",
+        "3.4.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "<p>a &lt;!--&gt; b</p>\n"
+        },
+        "fixed": {
+          "value": "<p>a <!--> b</p>\n"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "<p>a <!-- c --> b</p>\n"
+        },
+        "fixed": {
+          "value": "<p>a <!-- c --> b</p>\n"
+        }
+      }
+    },
+    {
+      "id": "mistune_shared_nesting_budget_attribute",
+      "package": "mistune",
+      "versions": [
+        "3.3.4",
+        "3.4.0"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": false
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": false
+        },
+        "fixed": {
+          "value": true
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": true
+        },
+        "fixed": {
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "xmltodict_force_list_attribute_text",
+      "package": "xmltodict",
+      "versions": [
+        "1.0.6",
+        "1.1.1"
+      ],
+      "pass": true,
+      "checks": {
+        "positive_exact": true,
+        "positive_detects": true,
+        "neutral_valid": true,
+        "neutral_not_detects": true,
+        "neutral_unchanged": true
+      },
+      "info": {
+        "neutral_differs_from_fixed": true
+      },
+      "positive": {
+        "detects": true,
+        "valid": true,
+        "old": {
+          "value": "<a k=\"v\">['x']</a>"
+        },
+        "fixed": {
+          "value": "<a k=\"v\">x</a>"
+        }
+      },
+      "neutral": {
+        "detects": false,
+        "valid": true,
+        "old": {
+          "value": "<a>x</a>"
+        },
+        "fixed": {
+          "value": "<a>x</a>"
+        }
+      }
+    }
+  ]
+}
