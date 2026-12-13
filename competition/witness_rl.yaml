@@ -17,8 +17,8 @@ gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: false
 learning_rate: 1.0e-05
-max_prompt_length: 512
-max_completion_length: 256
+max_prompt_length: 768
+max_completion_length: 128
 output_dir: /rl-scratch/witness_rl_checkpoint
 save_strategy: epoch
 eval_strategy: "no"

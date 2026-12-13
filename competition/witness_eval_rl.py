@@ -86,7 +86,14 @@ def main():
     if controls.returncode!=0 or len([x for x in controls.stdout.splitlines() if x.strip()])!=20: raise RuntimeError('v9 controls failed')
     timings['v9_controls_seconds']=round(time.monotonic()-stage,1); stage=time.monotonic()
     write_modal_config()
-    mcontrols=subprocess.run(['python3.12','/workspace/competition/witness_mholdout_score.py','controls',a.mholdout_cases,a.mholdout_lock,'/tmp/mholdout-cache',str(out)],cwd='/workspace/competition',text=True,capture_output=True,timeout=3600)
+    mcache='/tmp/mholdout-cache'
+    archive_path=Path('/artifacts/rl-cache-mined/mholdout-cache.tar.gz')
+    if archive_path.exists():
+        import tarfile
+        cache_parent=Path('/tmp/mholdout-cache-parent'); cache_parent.mkdir(exist_ok=True)
+        with tarfile.open(archive_path,'r:gz') as archive: archive.extractall(cache_parent)
+        mcache=str(cache_parent/'cache')
+    mcontrols=subprocess.run(['python3.12','/workspace/competition/witness_mholdout_score.py','controls',a.mholdout_cases,a.mholdout_lock,mcache,str(out)],cwd='/workspace/competition',text=True,capture_output=True,timeout=3600)
     (out/'mholdout_controls.stdout.log').write_text(mcontrols.stdout); (out/'mholdout_controls.stderr.log').write_text(mcontrols.stderr)
     if mcontrols.returncode!=0: raise RuntimeError('m-holdout controls failed: '+mcontrols.stderr[-1000:])
     timings['mholdout_controls_seconds']=round(time.monotonic()-stage,1); stage=time.monotonic()
@@ -113,7 +120,7 @@ def main():
         timings['rl_scoring_seconds']=round(time.monotonic()-stage,1); stage=time.monotonic()
     finally: stop_server(server,log)
     (out/'mholdout_proposals.json').write_text(json.dumps(proposals,sort_keys=True))
-    scored=subprocess.run(['python3.12','/workspace/competition/witness_mholdout_score.py','score',a.mholdout_cases,a.mholdout_lock,'/tmp/mholdout-cache',str(out),'--proposals',str(out/'mholdout_proposals.json')],cwd='/workspace/competition',text=True,capture_output=True,timeout=3600)
+    scored=subprocess.run(['python3.12','/workspace/competition/witness_mholdout_score.py','score',a.mholdout_cases,a.mholdout_lock,mcache,str(out),'--proposals',str(out/'mholdout_proposals.json')],cwd='/workspace/competition',text=True,capture_output=True,timeout=3600)
     (out/'mholdout_score.stdout.log').write_text(scored.stdout); (out/'mholdout_score.stderr.log').write_text(scored.stderr)
     if scored.returncode!=0: raise RuntimeError('m-holdout scoring failed: '+scored.stderr[-1000:])
     timings['mholdout_score_seconds']=round(time.monotonic()-stage,1)
