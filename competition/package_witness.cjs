@@ -14,6 +14,7 @@ const v6Cases = require("./package_witness_v6_cases.cjs");
 const v7Cases = require("./package_witness_v7_cases.cjs");
 const v8Cases = require("./package_witness_v8_cases.cjs");
 const v9Cases = require("./witness_v9_cases.cjs");
+const v10Cases = require("./witness_v10_cases.cjs");
 const validationCases = require("./witness_validation_cases.cjs");
 const diverseCases = require("./package_witness_diverse_cases.cjs");
 const expandedCases = require("./witness_expanded_cases.cjs");
@@ -231,6 +232,7 @@ async function main() {
   const v7Controls = process.argv.includes("--v7-controls");
   const v8Controls = process.argv.includes("--v8-controls");
   const v9Controls = process.argv.includes("--v9-controls");
+  const v10Controls = process.argv.includes("--v10-controls");
   const validationControls = process.argv.includes("--validation-controls");
   const scoreValidation = process.argv.includes("--score-validation");
   const validationSplit = validationControls || scoreValidation;
@@ -249,7 +251,7 @@ async function main() {
   const exportTraining = exportDevelopment || exportChallenger || expandedTraining;
   const promptDevelopment = process.argv.includes("--prompt-development");
   const controlsOnly = gateControls || finalControls || v2Controls || v3Controls
-    || v4Controls || v5Controls || v6Controls || v7Controls || v8Controls || v9Controls || validationControls;
+    || v4Controls || v5Controls || v6Controls || v7Controls || v8Controls || v9Controls || v10Controls || validationControls;
   const scoreGate = process.argv.includes("--score-gate");
   const scoreFinal = process.argv.includes("--score-final");
   const scoreV2 = process.argv.includes("--score-v2");
@@ -260,6 +262,7 @@ async function main() {
   const scoreV7 = process.argv.includes("--score-v7");
   const scoreV8 = process.argv.includes("--score-v8");
   const scoreV9 = process.argv.includes("--score-v9");
+  const scoreV10 = process.argv.includes("--score-v10");
   const finalSplit = finalControls || scoreFinal;
   const v2Split = v2Controls || scoreV2;
   const v3Split = v3Controls || scoreV3;
@@ -269,9 +272,10 @@ async function main() {
   const v7Split = v7Controls || scoreV7;
   const v8Split = v8Controls || scoreV8;
   const v9Split = v9Controls || scoreV9;
-  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6 || scoreV7 || scoreV8 || scoreV9;
+  const v10Split = v10Controls || scoreV10;
+  const scoreHeldOut = scoreFinal || scoreV2 || scoreV3 || scoreV4 || scoreV5 || scoreV6 || scoreV7 || scoreV8 || scoreV9 || scoreV10;
   if ([width, transfer, paths, documents, comparison, fresh, gateControls, finalControls, v2Controls, v3Controls, v4Controls, v5Controls,
-    v6Controls, v7Controls, v8Controls, v9Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7, scoreV8, scoreV9,
+    v6Controls, v7Controls, v8Controls, v9Controls, v10Controls, scoreGate, scoreFinal, scoreV2, scoreV3, scoreV4, scoreV5, scoreV6, scoreV7, scoreV8, scoreV9, scoreV10,
     exportDevelopment, exportChallenger, exportSuccessor, exportContrast, exportContrastControl,
     exportDiverse, exportEncoding, exportPreference, exportHardNegative, exportExpanded, promptDevelopment,
     validationControls, scoreValidation].filter(Boolean).length > 1) {
@@ -301,7 +305,7 @@ async function main() {
     : promptDevelopment ? [...developmentCases, ...challengerCases, ...successorCases]
     : finalSplit ? finalCases.map((job) => job.pkg === "numpy" && numpyTags
     ? { ...job, wheelTags: numpyTags } : job) : v2Split ? v2Cases : v3Split ? v3Cases : v4Split ? v4Cases
-    : v5Split ? v5Cases : v6Split ? v6Cases : v7Split ? v7Cases : v8Split ? v8Cases : v9Split ? v9Cases : gateControls || scoreGate ? gateCases
+    : v5Split ? v5Cases : v6Split ? v6Cases : v7Split ? v7Cases : v8Split ? v8Cases : v9Split ? v9Cases : v10Split ? v10Cases : gateControls || scoreGate ? gateCases
     : fresh ? freshCases : comparison ? [...widthCases, ...pathCases, ...documentCases]
     : documents ? documentCases : paths ? pathCases : width ? widthCases : transfer ? transferCases : cases;
   if (!python || !cache || !path.isAbsolute(cache)) throw new Error("Supply a Python executable and absolute uv PyPI wheel cache");
@@ -371,6 +375,10 @@ async function main() {
   if (v9Split && (v9Cases.length !== 20 || new Set(v9Cases.map(({ pkg }) => pkg)).size < 10
     || new Set(v9Cases.map(({ id }) => id)).size !== v9Cases.length)) {
     throw new Error("V9 split is incomplete or has duplicate cases");
+  }
+  if (v10Split && (v10Cases.length !== 20 || new Set(v10Cases.map(({ pkg }) => pkg)).size < 10
+    || new Set(v10Cases.map(({ id }) => id)).size !== v10Cases.length)) {
+    throw new Error("V10 split is incomplete or has duplicate cases");
   }
   if (scoreGate && (gateCases.length < 12 || new Set(gateCases.map(({ pkg }) => pkg)).size < 6)) {
     throw new Error("Gate split is incomplete");
