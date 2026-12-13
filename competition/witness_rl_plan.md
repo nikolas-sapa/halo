@@ -39,6 +39,14 @@ with vLLM 0.32.0, a 4096-token context, greedy decoding, seed 42, one
 proposal per case and the original trigger prompt: stock BF16,
 `witness-pilot-v3` and the RL adapter.
 
+A second, larger holdout, m-holdout, comes from the same case factory
+run on packages outside the training pool, v9 and every earlier split.
+It is fixed before any model is scored on it and holds at least 150
+cases from at least 30 packages. The same three arms score it in the
+same job and settings. It measures the mined-case distribution at a
+scale ten handwritten cases cannot; v9 measures transfer to handwritten
+cases. Both are reported in full.
+
 Promote the RL adapter only if, at seed 42, it solves at least 3 more
 v9 cases than `witness-pilot-v3`, with gains in at least 2 packages.
 Losses are reported but do not veto on their own. A qualifying result
