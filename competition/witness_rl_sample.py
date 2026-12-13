@@ -57,6 +57,6 @@ def main():
       with ThreadPoolExecutor(8) as ex: results=list(ex.map(lambda r:post(r,LORA),rows))
       with open(out/'samples.jsonl','w') as f:
         for r in results: f.write(json.dumps(r)+'\n')
-      print(json.dumps({'cases':len(rows),'completions':sum(len(r['raw_completions']) for r in rows),'ready_seconds':round(ready-started,1),'sample_seconds':round(time.monotonic()-ready,1),'total_seconds':round(time.monotonic()-started,1)}))
+      print(json.dumps({'cases':len(rows),'completions':sum(len(r['raw_completions']) for r in results),'ready_seconds':round(ready-started,1),'sample_seconds':round(time.monotonic()-ready,1),'total_seconds':round(time.monotonic()-started,1)}))
     finally: server.terminate()
 if __name__=='__main__': main()

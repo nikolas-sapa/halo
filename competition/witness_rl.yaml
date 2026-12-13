@@ -2,7 +2,6 @@ model_name_or_path: /rl-artifacts/witness-merged-base
 use_liger_kernel: false
 dataset:
 - /rl-scratch/witness_rl_train.jsonl
-test_size: 0
 use_peft: true
 lora_r: 16
 lora_alpha: 32
