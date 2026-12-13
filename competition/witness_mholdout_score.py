@@ -64,12 +64,15 @@ def controls(cases,values_by_id,wheels,lock,out):
 
 def score(cases,values_by_id,proposals,wheels,lock,out):
     grouped=evaluate_groups(cases,values_by_id,wheels,lock)
+    excluded=[c['id'] for c in cases if not (classify(c,grouped[c['id']][0][0],grouped[c['id']][1][0])==1.0 and classify(c,grouped[c['id']][0][1],grouped[c['id']][1][1])==0.1)]
+    cases=[c for c in cases if c['id'] not in excluded]
     arms=list(proposals)
-    summaries={}
+    summaries={'excluded_failed_controls':excluded}
+    out.mkdir(parents=True,exist_ok=True)
     for arm_index,arm in enumerate(arms):
         rows=[]
         for case in cases:
-            oldrows,fixedrows=grouped[case['id']]; index=len(case['versions'])+arm_index-2
+            oldrows,fixedrows=grouped[case['id']]
             # values are positive, neutral, then one input per arm.
             index=2+arm_index
             value=proposals[arm].get(case['id'])
