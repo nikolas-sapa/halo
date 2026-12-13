@@ -41,11 +41,21 @@ The [receipts](witness_receipts/) include the misses on every seed.
 
 ## Reproduction
 
-The [pilot protocol](witness_sft_pilot.md) gives the pinned model revision,
-training export, trainer arguments and evaluation command. Use the
-historical pilot and the `--v3` split. The evaluator checks controls
-before scoring each model. The manifest specifies the serving model,
-seed and absolute wheel cache path required by the evaluation command.
+`bash competition/witness_reproduce.sh --out /tmp/witness-reproduce`
+runs on one H100 in the public vLLM 0.32.0 image without a token. It
+fetches the pinned package wheels and a pinned Node.js wheel, checks the
+ten controls, serves the base with the adapter and scores both arms at
+seeds 42, 43 and 44. From a fresh clone it gave stock 1/10 and the
+adapter 4/10 at every seed, with the same verdict on every case as the
+original runs. The [receipts](witness_receipts/repro/) hold its output.
+
+To retrain, export `witness_train.jsonl` as the
+[pilot protocol](witness_sft_pilot.md#historical-pilot) describes and run
+the manifest's `finetune.command`. A retrain from a fresh clone used the
+same export (same SHA-256) and matched the first loss exactly. Later
+losses differed in the third decimal and the adapter bytes differ, but it
+scored the same 4/10 against 1/10, with the same three gains, at every
+seed.
 
 | Input or artifact | SHA-256 |
 | --- | --- |
@@ -66,5 +76,6 @@ optimizer steps and the paired BF16 evaluations. Each job used one H100.
 For each of three seeds, the base and adapter ran on the same ten cases
 in the same job. The training job took 274.1 seconds, including an adapter
 reload. The evaluation jobs took 231.7 seconds for seed 42 and 255.7 seconds
-for seeds 43 and 44 combined, including server startup. These are historical
-job times, not measurements of the clean-checkout reproduction command.
+for seeds 43 and 44 combined, including server startup. The clean-clone
+reproduction of all three seeds took 304 seconds of function time
+(356 seconds wall). The clean retrain took 285 seconds.
