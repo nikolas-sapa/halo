@@ -47,6 +47,13 @@ same job and settings. It measures the mined-case distribution at a
 scale ten handwritten cases cannot; v9 measures transfer to handwritten
 cases. Both are reported in full.
 
+Linux controls, run before any model was scored on m-holdout, passed
+153 of 158 cases. All five failures are `coolname` cases: both releases
+raise `UnicodeDecodeError` on import under the container's C locale,
+for the positive and the neutral input alike. As with every split, a
+case whose controls fail is not scored, so m-holdout is scored on 153
+cases from 49 packages.
+
 Promote the RL adapter only if, at seed 42, it solves at least 3 more
 v9 cases than `witness-pilot-v3`, with gains in at least 2 packages.
 Losses are reported but do not veto on their own. A qualifying result

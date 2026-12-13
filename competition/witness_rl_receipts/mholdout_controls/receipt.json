@@ -1,0 +1,7 @@
+{
+  "rc": 0,
+  "stdout": "{\"cases\": 158, \"controls_passed\": 153, \"all_controls_passed\": false}\n",
+  "stderr": "/usr/local/lib/python3.12/dist-packages/modal/client.py:364: UserWarning: The following credential settings are ignored inside containers: MODAL_TOKEN_ID, MODAL_TOKEN_SECRET\n  warnings.warn(\n",
+  "elapsed_seconds": 122.0,
+  "modal_app_wall_seconds": 133.8
+}
