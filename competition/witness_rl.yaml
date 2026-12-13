@@ -20,7 +20,7 @@ learning_rate: 1.0e-05
 max_prompt_length: 512
 max_completion_length: 256
 output_dir: /rl-scratch/witness_rl_checkpoint
-save_steps: 4
+save_strategy: epoch
 eval_strategy: "no"
 save_total_limit: 1
 save_only_model: true
