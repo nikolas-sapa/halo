@@ -60,3 +60,39 @@ Losses are reported but do not veto on their own. A qualifying result
 is repeated at seeds 43 and 44, and the RL adapter is then also scored
 on the frozen v3 split for reporting only. Nothing in v3 to v9 is used
 to train or tune this recipe.
+
+## Result of the first run
+
+At seed 42 on v9, stock solved 11 of 20, `witness-pilot-v3` 10 and the
+RL adapter 2. On the 153 scored m-holdout cases, stock solved 11,
+`witness-pilot-v3` 11 and the RL adapter 14. The RL adapter does not
+meet the promotion rule. Its v9 inputs drifted to look-alike Unicode
+characters (`۹۹۹۹` for `999999`). Only 54 of the 311 training groups held
+a solved completion; the other 257 contrasted valid misses with errors,
+with no positive target and no KL anchor.
+
+## Second run
+
+Fixed after the first result and before any fresh holdout exists. V9
+and m-holdout are spent and select nothing below.
+
+Arms, each a new LoRA on the merged `witness-pilot-v3` weights, trained
+only on the 379 mined training cases and their existing samples:
+
+- RFT: supervised training on verified solves, up to four distinct
+  solved completions per case, Halo SFT with the pilot's LoRA settings,
+  one epoch.
+- GRPO-solve: offline GRPO on the 54 groups that hold a solve, rewards
+  1.0 for a solve and 0.0 otherwise, `kl_beta: 0.05`,
+  `learning_rate: 5.0e-06`, one epoch.
+
+Fresh holdouts, frozen before any arm is scored: v10, 20 handwritten
+cases from at least 10 packages absent from every earlier split,
+training pool and holdout; m-holdout2, at least 150 mined cases from at
+least 30 such packages. Arms scored together in one H100 job at seed 42
+with the v9 settings: stock, `witness-pilot-v3`, RFT and GRPO-solve.
+
+Promote an arm only if it solves at least 3 more v10 cases than
+`witness-pilot-v3`, with gains in at least 2 packages, and solves at
+least as many m-holdout2 cases. If both qualify, take the one with more
+v10 solves. A promoted arm is repeated at seeds 43 and 44.
