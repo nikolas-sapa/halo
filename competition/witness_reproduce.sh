@@ -134,7 +134,7 @@ out = Path(sys.argv[1])
 model_id, revision, adapter_name, adapter_source, adapter_dir, adapter_sha256, wheel_cache, node_version = sys.argv[2:]
 
 def read_jsonl(path):
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_text().split("\n") if line.strip()]
 
 def command_version(argv):
     proc = subprocess.run(argv, text=True, capture_output=True)
