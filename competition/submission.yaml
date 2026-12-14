@@ -116,7 +116,9 @@ finetune:
   recipe: "competition/witness_rft.yaml" # path of the Halo config you trained with
   command: >-
     python /workspace/scripts/training/sft.py /workspace/competition/witness_rft.yaml
-    --model_name_or_path=<base merged with the witness-pilot-v3 LoRA>
+    (one epoch over training/witness_rft.jsonl, on the base merged with the
+    witness-pilot-v3 LoRA; witness_rft.yaml carries the exact LoRA and optimizer
+    settings, and the merged RFT checkpoint is the submitted model)
   dataset: "https://huggingface.co/datasets/niksapa/release-witness-data"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/witness_rl_v2_data.py" # path of the code that generated it
   generated_with: ["self: mistralai/Ministral-3-8B-Instruct-2512-BF16 with the witness-pilot-v3 LoRA, sampled at temperature 1.0 and filtered by executing both pinned releases; only answers verified correct were kept"]    # models that generated the data, each as "<service>: <model>"
@@ -177,7 +179,7 @@ artifacts:
   - "competition/witness_rl_receipts/"
 agents:             # coding agents used: - {name: "Claude Code", model: "..."}
   - {name: "Devin CLI", model: "Fusion (Claude Opus 5.5 + SWE-2.1)"}
-notes: ""           # free form: anything else the judges should know
+notes: "The writeup records the full negative results: a collapsed offline-GRPO run (2/20 on v9) and a second GRPO arm that did not promote, plus the disclosed override of the pre-registered promotion rule. Trajectories cover the Devin coding-agent sessions for this project, secret-scanned with gitleaks and redacted."           # free form: anything else the judges should know
 limitations: "The gain concentrates on mined API-diff cases, which are narrower and more formulaic than handwritten ones; on fresh handwritten holdouts the submitted model is about even with stock (v10: 10 vs 9 of 20; v9: 10 vs 11 of 20). A pre-registered promotion rule requiring a handwritten improvement of at least 3 cases was not met, and the model was submitted anyway on the strength of the mined-holdout result; this override is disclosed in the writeup. Repeats check one checkpoint at three evaluation seeds, not variation across training runs. The m-holdout2 scoring path needs Halo's sandbox backend, so the token-free reproduce command covers the handwritten splits only."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
