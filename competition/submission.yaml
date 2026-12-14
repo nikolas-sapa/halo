@@ -130,7 +130,7 @@ finetune:
     "${WHEEL_CACHE:?Set the absolute wheel cache path}"
     --score-v10 --vllm --check-trigger
   eval_data: "competition/witness_v10_cases.cjs"
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/NikolasSapa/status/2132354018005352594"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
