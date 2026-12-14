@@ -1,4 +1,4 @@
-import argparse, base64, hashlib, io, json, tarfile, threading
+import argparse, base64, hashlib, io, json, os, tarfile, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -83,7 +83,7 @@ def tar_b64(path):
 class Rewarder:
     def __init__(self,wheels,lock):
         self.wheels=Path(wheels); self.lock=load_lock(lock); self.local=threading.local()
-        self.sandbox=build_sandbox(backend='modal',cpu=8,memory_mb=32768,max_concurrency=8)
+        self.sandbox=build_sandbox() if os.environ.get('HALO_SANDBOX_BACKEND') else build_sandbox(backend='modal',cpu=8,memory_mb=32768,max_concurrency=8)
         self.archives={}
         self.archive_lock=threading.Lock()
     def session(self):
