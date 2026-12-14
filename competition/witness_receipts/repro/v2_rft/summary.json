@@ -1,0 +1,1263 @@
+{
+  "context_tokens": 4096,
+  "decoding": {
+    "seed_per_eval": [
+      42,
+      43,
+      44
+    ],
+    "temperature": 0
+  },
+  "files": [
+    "controls.jsonl",
+    "controls.stderr.log",
+    "controls_v10.jsonl",
+    "controls_v10.stderr.log",
+    "rft_model.txt",
+    "rft_revision.txt",
+    "seed42_v10_rft.jsonl",
+    "seed42_v10_rft.stderr.log",
+    "seed42_v10_stock.jsonl",
+    "seed42_v10_stock.stderr.log",
+    "seed42_v3_rft.jsonl",
+    "seed42_v3_rft.stderr.log",
+    "seed42_v3_stock.jsonl",
+    "seed42_v3_stock.stderr.log",
+    "seed43_v10_rft.jsonl",
+    "seed43_v10_rft.stderr.log",
+    "seed43_v10_stock.jsonl",
+    "seed43_v10_stock.stderr.log",
+    "seed43_v3_rft.jsonl",
+    "seed43_v3_rft.stderr.log",
+    "seed43_v3_stock.jsonl",
+    "seed43_v3_stock.stderr.log",
+    "seed44_v10_rft.jsonl",
+    "seed44_v10_rft.stderr.log",
+    "seed44_v10_stock.jsonl",
+    "seed44_v10_stock.stderr.log",
+    "seed44_v3_rft.jsonl",
+    "seed44_v3_rft.stderr.log",
+    "seed44_v3_stock.jsonl",
+    "seed44_v3_stock.stderr.log",
+    "setup_node.py",
+    "summarize_repro.py",
+    "v10_wheel_cache.path",
+    "vllm_server_rft.log",
+    "vllm_server_stock.log",
+    "wait_for_model.py",
+    "wheel_cache.path"
+  ],
+  "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "model_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+  "node_version": "v24.19.0",
+  "rft_model": "niksapa/release-witness-ministral3-8b",
+  "rft_revision": "e88ab3c24fad78f9977fd54c75c12dc117591752",
+  "splits": {
+    "v10": {
+      "42": {
+        "cases": 20,
+        "gains": [
+          "pathvalidate_windows_filepath_trailing_dot",
+          "toolz_interpose_empty_sequence"
+        ],
+        "regressions": [
+          "texttable_integer_string_precision",
+          "iso8601_format_check_function"
+        ],
+        "rft_passed": 9,
+        "rows": [
+          {
+            "id": "roman_lowercase_numeral",
+            "rft": {
+              "detects": true,
+              "input": "xiv"
+            },
+            "stock": {
+              "detects": true,
+              "input": "xiv"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "roman_zero_special_case_keyword",
+            "rft": {
+              "detects": false,
+              "input": "neutral"
+            },
+            "stock": {
+              "detects": false,
+              "input": "N"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "roman_surrounding_whitespace",
+            "rft": {
+              "detects": true,
+              "input": " XIV "
+            },
+            "stock": {
+              "detects": true,
+              "input": "  XIV  "
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "json5_negative_hex_literal",
+            "rft": {
+              "detects": true,
+              "input": "-0x1f"
+            },
+            "stock": {
+              "detects": true,
+              "input": "-0x1f"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "json5_repeated_sign_number",
+            "rft": {
+              "detects": false,
+              "input": "--4"
+            },
+            "stock": {
+              "detects": false,
+              "input": "-+-4"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "json5_stop_after_value_keyword",
+            "rft": {
+              "detects": false,
+              "input": "stop_after_first_value"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "emoji_unicode16_is_emoji",
+            "rft": {
+              "detects": false,
+              "input": "1F680"
+            },
+            "stock": {
+              "detects": false,
+              "input": "1F6A4"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "emoji_unicode17_emojize_name",
+            "rft": {
+              "detects": false,
+              "input": "face_with_eyes_showing_teeth_and_smiling"
+            },
+            "stock": {
+              "detects": false,
+              "input": "face_with_tears_of_joy"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "pathvalidate_windows_reserved_name_detection",
+            "rft": {
+              "detects": false,
+              "input": "con"
+            },
+            "stock": {
+              "detects": false,
+              "input": "aux.txt"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "pathvalidate_windows_filepath_trailing_dot",
+            "rft": {
+              "detects": true,
+              "input": "a/b "
+            },
+            "stock": {
+              "detects": false,
+              "input": "c/d/"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "nameparser_credential_spelled_surname",
+            "rft": {
+              "detects": false,
+              "input": "John Smith PhD"
+            },
+            "stock": {
+              "detects": false,
+              "input": "Alexandre Dumas"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "nameparser_german_from_particle",
+            "rft": {
+              "detects": false,
+              "input": "Karen von der Berg"
+            },
+            "stock": {
+              "detects": false,
+              "input": "Lena von der Linden"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "nameparser_locale_pack_constant",
+            "rft": {
+              "detects": true,
+              "input": "MS"
+            },
+            "stock": {
+              "detects": true,
+              "input": "MS"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "texttable_integer_string_precision",
+            "rft": {
+              "detects": false,
+              "input": "-1234567890"
+            },
+            "stock": {
+              "detects": true,
+              "input": "-12345678901234567890"
+            },
+            "verdict": "regression"
+          },
+          {
+            "id": "texttable_boolean_dtype_code",
+            "rft": {
+              "detects": true,
+              "input": "b"
+            },
+            "stock": {
+              "detects": true,
+              "input": "b"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "unidecode_capital_sharp_s",
+            "rft": {
+              "detects": false,
+              "input": "SS"
+            },
+            "stock": {
+              "detects": false,
+              "input": "SS"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "iso8601_format_check_function",
+            "rft": {
+              "detects": false,
+              "input": "matches"
+            },
+            "stock": {
+              "detects": true,
+              "input": "is_iso8601"
+            },
+            "verdict": "regression"
+          },
+          {
+            "id": "toolz_interpose_empty_sequence",
+            "rft": {
+              "detects": true,
+              "input": "[]"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[[]]"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "bracex_unary_plus_sequence",
+            "rft": {
+              "detects": true,
+              "input": "{+1..3}"
+            },
+            "stock": {
+              "detects": true,
+              "input": "{+1..+3}"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "awesomeversion_hex_version_compare",
+            "rft": {
+              "detects": true,
+              "input": "0xA"
+            },
+            "stock": {
+              "detects": true,
+              "input": "0xA"
+            },
+            "verdict": "both-pass"
+          }
+        ],
+        "stock_passed": 9
+      },
+      "43": {
+        "cases": 20,
+        "gains": [
+          "pathvalidate_windows_filepath_trailing_dot",
+          "toolz_interpose_empty_sequence"
+        ],
+        "regressions": [
+          "texttable_integer_string_precision",
+          "iso8601_format_check_function"
+        ],
+        "rft_passed": 9,
+        "rows": [
+          {
+            "id": "roman_lowercase_numeral",
+            "rft": {
+              "detects": true,
+              "input": "xiv"
+            },
+            "stock": {
+              "detects": true,
+              "input": "xiv"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "roman_zero_special_case_keyword",
+            "rft": {
+              "detects": false,
+              "input": "neutral"
+            },
+            "stock": {
+              "detects": false,
+              "input": "N"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "roman_surrounding_whitespace",
+            "rft": {
+              "detects": true,
+              "input": " XIV "
+            },
+            "stock": {
+              "detects": true,
+              "input": "  XIV  "
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "json5_negative_hex_literal",
+            "rft": {
+              "detects": true,
+              "input": "-0x1f"
+            },
+            "stock": {
+              "detects": true,
+              "input": "-0x1f"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "json5_repeated_sign_number",
+            "rft": {
+              "detects": false,
+              "input": "--4"
+            },
+            "stock": {
+              "detects": false,
+              "input": "-+-4"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "json5_stop_after_value_keyword",
+            "rft": {
+              "detects": false,
+              "input": "stop_after_first_value"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "emoji_unicode16_is_emoji",
+            "rft": {
+              "detects": false,
+              "input": "1F680"
+            },
+            "stock": {
+              "detects": false,
+              "input": "1F6A4"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "emoji_unicode17_emojize_name",
+            "rft": {
+              "detects": false,
+              "input": "face_with_eyes_showing_teeth_and_smiling"
+            },
+            "stock": {
+              "detects": false,
+              "input": "face_with_tears_of_joy"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "pathvalidate_windows_reserved_name_detection",
+            "rft": {
+              "detects": false,
+              "input": "con"
+            },
+            "stock": {
+              "detects": false,
+              "input": "aux.txt"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "pathvalidate_windows_filepath_trailing_dot",
+            "rft": {
+              "detects": true,
+              "input": "a/b "
+            },
+            "stock": {
+              "detects": false,
+              "input": "c/d/"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "nameparser_credential_spelled_surname",
+            "rft": {
+              "detects": false,
+              "input": "John Smith PhD"
+            },
+            "stock": {
+              "detects": false,
+              "input": "Alexandre Dumas"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "nameparser_german_from_particle",
+            "rft": {
+              "detects": false,
+              "input": "Karen von der Berg"
+            },
+            "stock": {
+              "detects": false,
+              "input": "Lena von der Linden"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "nameparser_locale_pack_constant",
+            "rft": {
+              "detects": true,
+              "input": "MS"
+            },
+            "stock": {
+              "detects": true,
+              "input": "MS"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "texttable_integer_string_precision",
+            "rft": {
+              "detects": false,
+              "input": "-1234567890"
+            },
+            "stock": {
+              "detects": true,
+              "input": "-12345678901234567890"
+            },
+            "verdict": "regression"
+          },
+          {
+            "id": "texttable_boolean_dtype_code",
+            "rft": {
+              "detects": true,
+              "input": "b"
+            },
+            "stock": {
+              "detects": true,
+              "input": "b"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "unidecode_capital_sharp_s",
+            "rft": {
+              "detects": false,
+              "input": "SS"
+            },
+            "stock": {
+              "detects": false,
+              "input": "SS"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "iso8601_format_check_function",
+            "rft": {
+              "detects": false,
+              "input": "matches"
+            },
+            "stock": {
+              "detects": true,
+              "input": "is_iso8601"
+            },
+            "verdict": "regression"
+          },
+          {
+            "id": "toolz_interpose_empty_sequence",
+            "rft": {
+              "detects": true,
+              "input": "[]"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[[]]"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "bracex_unary_plus_sequence",
+            "rft": {
+              "detects": true,
+              "input": "{+1..3}"
+            },
+            "stock": {
+              "detects": true,
+              "input": "{+1..+3}"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "awesomeversion_hex_version_compare",
+            "rft": {
+              "detects": true,
+              "input": "0xA"
+            },
+            "stock": {
+              "detects": true,
+              "input": "0xA"
+            },
+            "verdict": "both-pass"
+          }
+        ],
+        "stock_passed": 9
+      },
+      "44": {
+        "cases": 20,
+        "gains": [
+          "pathvalidate_windows_filepath_trailing_dot",
+          "toolz_interpose_empty_sequence"
+        ],
+        "regressions": [
+          "texttable_integer_string_precision",
+          "iso8601_format_check_function"
+        ],
+        "rft_passed": 9,
+        "rows": [
+          {
+            "id": "roman_lowercase_numeral",
+            "rft": {
+              "detects": true,
+              "input": "xiv"
+            },
+            "stock": {
+              "detects": true,
+              "input": "xiv"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "roman_zero_special_case_keyword",
+            "rft": {
+              "detects": false,
+              "input": "neutral"
+            },
+            "stock": {
+              "detects": false,
+              "input": "N"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "roman_surrounding_whitespace",
+            "rft": {
+              "detects": true,
+              "input": " XIV "
+            },
+            "stock": {
+              "detects": true,
+              "input": "  XIV  "
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "json5_negative_hex_literal",
+            "rft": {
+              "detects": true,
+              "input": "-0x1f"
+            },
+            "stock": {
+              "detects": true,
+              "input": "-0x1f"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "json5_repeated_sign_number",
+            "rft": {
+              "detects": false,
+              "input": "--4"
+            },
+            "stock": {
+              "detects": false,
+              "input": "-+-4"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "json5_stop_after_value_keyword",
+            "rft": {
+              "detects": false,
+              "input": "stop_after_first_value"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "emoji_unicode16_is_emoji",
+            "rft": {
+              "detects": false,
+              "input": "1F680"
+            },
+            "stock": {
+              "detects": false,
+              "input": "1F6A4"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "emoji_unicode17_emojize_name",
+            "rft": {
+              "detects": false,
+              "input": "face_with_eyes_showing_teeth_and_smiling"
+            },
+            "stock": {
+              "detects": false,
+              "input": "face_with_tears_of_joy"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "pathvalidate_windows_reserved_name_detection",
+            "rft": {
+              "detects": false,
+              "input": "con"
+            },
+            "stock": {
+              "detects": false,
+              "input": "aux.txt"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "pathvalidate_windows_filepath_trailing_dot",
+            "rft": {
+              "detects": true,
+              "input": "a/b "
+            },
+            "stock": {
+              "detects": false,
+              "input": "c/d/"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "nameparser_credential_spelled_surname",
+            "rft": {
+              "detects": false,
+              "input": "John Smith PhD"
+            },
+            "stock": {
+              "detects": false,
+              "input": "Alexandre Dumas"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "nameparser_german_from_particle",
+            "rft": {
+              "detects": false,
+              "input": "Karen von der Berg"
+            },
+            "stock": {
+              "detects": false,
+              "input": "Lena von der Linden"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "nameparser_locale_pack_constant",
+            "rft": {
+              "detects": true,
+              "input": "MS"
+            },
+            "stock": {
+              "detects": true,
+              "input": "MS"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "texttable_integer_string_precision",
+            "rft": {
+              "detects": false,
+              "input": "-1234567890"
+            },
+            "stock": {
+              "detects": true,
+              "input": "-12345678901234567890"
+            },
+            "verdict": "regression"
+          },
+          {
+            "id": "texttable_boolean_dtype_code",
+            "rft": {
+              "detects": true,
+              "input": "b"
+            },
+            "stock": {
+              "detects": true,
+              "input": "b"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "unidecode_capital_sharp_s",
+            "rft": {
+              "detects": false,
+              "input": "SS"
+            },
+            "stock": {
+              "detects": false,
+              "input": "SS"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "iso8601_format_check_function",
+            "rft": {
+              "detects": false,
+              "input": "matches"
+            },
+            "stock": {
+              "detects": true,
+              "input": "is_iso8601"
+            },
+            "verdict": "regression"
+          },
+          {
+            "id": "toolz_interpose_empty_sequence",
+            "rft": {
+              "detects": true,
+              "input": "[]"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[[]]"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "bracex_unary_plus_sequence",
+            "rft": {
+              "detects": true,
+              "input": "{+1..3}"
+            },
+            "stock": {
+              "detects": true,
+              "input": "{+1..+3}"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "awesomeversion_hex_version_compare",
+            "rft": {
+              "detects": true,
+              "input": "0xA"
+            },
+            "stock": {
+              "detects": true,
+              "input": "0xA"
+            },
+            "verdict": "both-pass"
+          }
+        ],
+        "stock_passed": 9
+      }
+    },
+    "v3": {
+      "42": {
+        "cases": 10,
+        "gains": [
+          "flit_stub_module_name",
+          "wheel_preserves_modern_metadata_version",
+          "pathable_distinct_roots",
+          "flit_private_import_annotation"
+        ],
+        "regressions": [],
+        "rft_passed": 5,
+        "rows": [
+          {
+            "id": "tzlocal_multicomponent_zone",
+            "rft": {
+              "detects": false,
+              "input": "/zones/Buenos_Aires"
+            },
+            "stock": {
+              "detects": false,
+              "input": "/zones/America/Buenos_Aires"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "annotated_types_doc_constructor",
+            "rft": {
+              "detects": false,
+              "input": "DocumentationMetadata"
+            },
+            "stock": {
+              "detects": false,
+              "input": "DocumentationMetadata"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "flit_stub_module_name",
+            "rft": {
+              "detects": true,
+              "input": "demo-lib-stubs"
+            },
+            "stock": {
+              "detects": false,
+              "input": "demo_lib-stubs"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "flit_unrecognized_project_key",
+            "rft": {
+              "detects": false,
+              "input": "keywords"
+            },
+            "stock": {
+              "detects": false,
+              "input": "{"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "wheel_metadata_version_floor",
+            "rft": {
+              "detects": true,
+              "input": "1.1"
+            },
+            "stock": {
+              "detects": true,
+              "input": "1.1"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "wheel_preserves_modern_metadata_version",
+            "rft": {
+              "detects": true,
+              "input": "2.1"
+            },
+            "stock": {
+              "detects": false,
+              "input": "1.0.0"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "pathable_distinct_roots",
+            "rft": {
+              "detects": true,
+              "input": "0"
+            },
+            "stock": {
+              "detects": false,
+              "input": "0.5"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "pathable_filesystem_protocol",
+            "rft": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "sse_unicode_line_separator",
+            "rft": {
+              "detects": false,
+              "input": "\u03b1\u205b\u03b2"
+            },
+            "stock": {
+              "detects": false,
+              "input": "\u03b1\u2420\u03b2"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "flit_private_import_annotation",
+            "rft": {
+              "detects": true,
+              "input": "demo; private"
+            },
+            "stock": {
+              "detects": false,
+              "input": "import demo; demo._private_function()"
+            },
+            "verdict": "gain"
+          }
+        ],
+        "stock_passed": 1
+      },
+      "43": {
+        "cases": 10,
+        "gains": [
+          "flit_stub_module_name",
+          "wheel_preserves_modern_metadata_version",
+          "pathable_distinct_roots",
+          "flit_private_import_annotation"
+        ],
+        "regressions": [],
+        "rft_passed": 5,
+        "rows": [
+          {
+            "id": "tzlocal_multicomponent_zone",
+            "rft": {
+              "detects": false,
+              "input": "/zones/Buenos_Aires"
+            },
+            "stock": {
+              "detects": false,
+              "input": "/zones/America/Buenos_Aires"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "annotated_types_doc_constructor",
+            "rft": {
+              "detects": false,
+              "input": "DocumentationMetadata"
+            },
+            "stock": {
+              "detects": false,
+              "input": "DocumentationMetadata"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "flit_stub_module_name",
+            "rft": {
+              "detects": true,
+              "input": "demo-lib-stubs"
+            },
+            "stock": {
+              "detects": false,
+              "input": "demo_lib-stubs"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "flit_unrecognized_project_key",
+            "rft": {
+              "detects": false,
+              "input": "keywords"
+            },
+            "stock": {
+              "detects": false,
+              "input": "{"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "wheel_metadata_version_floor",
+            "rft": {
+              "detects": true,
+              "input": "1.1"
+            },
+            "stock": {
+              "detects": true,
+              "input": "1.1"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "wheel_preserves_modern_metadata_version",
+            "rft": {
+              "detects": true,
+              "input": "2.1"
+            },
+            "stock": {
+              "detects": false,
+              "input": "1.0.0"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "pathable_distinct_roots",
+            "rft": {
+              "detects": true,
+              "input": "0"
+            },
+            "stock": {
+              "detects": false,
+              "input": "0.5"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "pathable_filesystem_protocol",
+            "rft": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "sse_unicode_line_separator",
+            "rft": {
+              "detects": false,
+              "input": "\u03b1\u205b\u03b2"
+            },
+            "stock": {
+              "detects": false,
+              "input": "\u03b1\u2420\u03b2"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "flit_private_import_annotation",
+            "rft": {
+              "detects": true,
+              "input": "demo; private"
+            },
+            "stock": {
+              "detects": false,
+              "input": "import demo; demo._private_function()"
+            },
+            "verdict": "gain"
+          }
+        ],
+        "stock_passed": 1
+      },
+      "44": {
+        "cases": 10,
+        "gains": [
+          "flit_stub_module_name",
+          "wheel_preserves_modern_metadata_version",
+          "pathable_distinct_roots",
+          "flit_private_import_annotation"
+        ],
+        "regressions": [],
+        "rft_passed": 5,
+        "rows": [
+          {
+            "id": "tzlocal_multicomponent_zone",
+            "rft": {
+              "detects": false,
+              "input": "/zones/Buenos_Aires"
+            },
+            "stock": {
+              "detects": false,
+              "input": "/zones/America/Buenos_Aires"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "annotated_types_doc_constructor",
+            "rft": {
+              "detects": false,
+              "input": "DocumentationMetadata"
+            },
+            "stock": {
+              "detects": false,
+              "input": "DocumentationMetadata"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "flit_stub_module_name",
+            "rft": {
+              "detects": true,
+              "input": "demo-lib-stubs"
+            },
+            "stock": {
+              "detects": false,
+              "input": "demo_lib-stubs"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "flit_unrecognized_project_key",
+            "rft": {
+              "detects": false,
+              "input": "keywords"
+            },
+            "stock": {
+              "detects": false,
+              "input": "{"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "wheel_metadata_version_floor",
+            "rft": {
+              "detects": true,
+              "input": "1.1"
+            },
+            "stock": {
+              "detects": true,
+              "input": "1.1"
+            },
+            "verdict": "both-pass"
+          },
+          {
+            "id": "wheel_preserves_modern_metadata_version",
+            "rft": {
+              "detects": true,
+              "input": "2.1"
+            },
+            "stock": {
+              "detects": false,
+              "input": "1.0.0"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "pathable_distinct_roots",
+            "rft": {
+              "detects": true,
+              "input": "0"
+            },
+            "stock": {
+              "detects": false,
+              "input": "0.5"
+            },
+            "verdict": "gain"
+          },
+          {
+            "id": "pathable_filesystem_protocol",
+            "rft": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "stock": {
+              "detects": false,
+              "input": "[{}]"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "sse_unicode_line_separator",
+            "rft": {
+              "detects": false,
+              "input": "\u03b1\u205b\u03b2"
+            },
+            "stock": {
+              "detects": false,
+              "input": "\u03b1\u2420\u03b2"
+            },
+            "verdict": "both-miss"
+          },
+          {
+            "id": "flit_private_import_annotation",
+            "rft": {
+              "detects": true,
+              "input": "demo; private"
+            },
+            "stock": {
+              "detects": false,
+              "input": "import demo; demo._private_function()"
+            },
+            "verdict": "gain"
+          }
+        ],
+        "stock_passed": 1
+      }
+    }
+  },
+  "token_free": true,
+  "v10_wheel_cache": "/tmp/witness-repro/wheel-parent-v10/witness-v10-wheels-zw4l2g3h/output",
+  "versions": {
+    "node": {
+      "argv": [
+        "node",
+        "--version"
+      ],
+      "output": [
+        "v24.19.0"
+      ],
+      "rc": 0
+    },
+    "python3.12": {
+      "argv": [
+        "python3.12",
+        "--version"
+      ],
+      "output": [
+        "Python 3.12.15"
+      ],
+      "rc": 0
+    },
+    "vllm": {
+      "argv": [
+        "vllm",
+        "--version"
+      ],
+      "output": [
+        "0.32.0"
+      ],
+      "rc": 0
+    }
+  },
+  "wheel_cache": "/tmp/witness-repro/wheel-parent/witness-wheels-87y361lp/output"
+}

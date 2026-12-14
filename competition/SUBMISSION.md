@@ -32,9 +32,12 @@ On m-holdout2 — 160 mined cases package-disjoint from all training data and
 frozen before any model evaluation, 156 scored after control exclusions —
 stock BF16 solved 11 and the submitted model solved 22, identically at
 evaluation seeds 42, 43 and 44. On the v10 handwritten holdout (20 cases,
-frozen before evaluation) the submitted model solved 10 against stock 9 at
-each seed, and on the pilot-era v3 split it preserves the 4-of-10 against 1-of-10
-improvement of the adapter it builds on. Both arms ran in the same job per
+frozen before evaluation) the token-free reproduction measures the submitted
+model at 9 against stock 9 at each seed (the Modal evaluation measured 10;
+one borderline greedy generation flips with vLLM serving nondeterminism, and
+the manifest conditions spell this out). On the pilot-era v3 split the
+submitted model solves 5 of 10 against stock 1 of 10 at every seed, extending
+the 4-of-10 improvement of the adapter it builds on by one more case. Both arms ran in the same job per
 seed, on one Modal H100, vLLM 0.32.0, 4096-token context, greedy decoding.
 
 ## How to reproduce

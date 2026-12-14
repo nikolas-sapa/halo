@@ -43,15 +43,22 @@ training data and frozen before any model evaluation. Four `pydicom` cases
 are excluded because their controls fail at scoring time; 156 cases are
 scored. The results were identical at evaluation seeds 42, 43 and 44:
 
-| Arm | m-holdout2 (156 mined) | v10 (20 handwritten) |
-| --- | ---: | ---: |
-| Stock BF16 | 11 | 9 |
-| witness-pilot-v3 (adapter) | 12 | 10 |
-| **Release Witness (RFT, submitted)** | **22** | **10** |
+| Arm | m-holdout2 (156 mined) | v10 (20 handwritten) | v3 (10 pilot-era) |
+| --- | ---: | ---: | ---: |
+| Stock BF16 | 11 | 9 | 1 |
+| witness-pilot-v3 (adapter) | 12 | 10 | 4 |
+| **Release Witness (RFT, submitted)** | **22** | **9-10** | **5** |
 
 v10 is a second frozen holdout of 20 handwritten cases from 11 fresh
-packages. On it the submitted model is about even with stock: two gains and one
-loss against stock, at every seed. The v9 handwritten holdout tells the same story for the
+packages. On it the submitted model is even with stock: the token-free
+reproduction measures 9 of 20 at every seed, and the Modal evaluation
+measured 10 of 20 at every seed. The difference is one borderline greedy
+generation — a 10-digit versus 20-digit integer literal on
+texttable_integer_string_precision — that flips with vLLM serving
+nondeterminism between the two serving setups; every other verdict is
+identical. On the pilot-era v3 split the submitted model solves 5 of 10 at
+every seed, one case more than the pilot adapter it builds on, with no
+losses. The v9 handwritten holdout tells the same story for the
 pilot adapter (stock 11, pilot 10 of 20).
 
 The honest reading: execution-verified rejection training doubled solves on
@@ -94,7 +101,10 @@ bash competition/witness_reproduce_v2.sh --out /tmp/witness-reproduce
 On one H100 in the public vLLM 0.32.0 image, token-free: the script fetches
 the pinned package wheels and a pinned Node.js wheel, checks the v3 and v10
 controls, serves the stock base and the public merged model one at a time,
-and scores both at seeds 42, 43 and 44. The mined-holdout scoring path needs
+and scores both at seeds 42, 43 and 44. A fresh-clone run of exactly this
+command on the unmodified public image finished in 513 seconds of function
+time and produced the v3 and v10 numbers above; its output is in
+[witness_receipts/repro/v2_rft/](witness_receipts/repro/v2_rft/). The mined-holdout scoring path needs
 Halo's Modal sandbox backend and credentials, so it cannot be part of the
 token-free rerun; its per-case receipts for all three seeds are committed
 under [witness_rl_receipts/v2/](witness_rl_receipts/v2/), and earlier
