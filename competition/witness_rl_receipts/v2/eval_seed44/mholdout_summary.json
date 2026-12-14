@@ -1,0 +1,20 @@
+{
+  "excluded_failed_controls": [
+    "pydicom_member_added_pydicom_filemetadataset_3_0_0",
+    "pydicom_member_added_pydicom_iter_pixels_3_0_0",
+    "pydicom_member_added_pydicom_pixel_array_3_0_0",
+    "pydicom_member_removed_pydicom_dataelement_description_3_0_0"
+  ],
+  "pilot": {
+    "cases": 156,
+    "passed": 12
+  },
+  "rft": {
+    "cases": 156,
+    "passed": 22
+  },
+  "stock": {
+    "cases": 156,
+    "passed": 11
+  }
+}
