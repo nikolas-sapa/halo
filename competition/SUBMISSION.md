@@ -9,53 +9,63 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: `mistralai/Ministral-3-8B-Instruct-2512-BF16`
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: `modal`
+- Best-use tracks: `modal`, `lovable`
 - Team lead: @nikolas-sapa
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Branch of the public fork that holds the final code: `work`
 
 ## What changed and why
 
-Given a described change between two Python package releases, Ministral 3 proposes
-one literal input. The evaluator passes that input to both pinned releases and
-checks for the specified behavior change. The candidate Halo LoRA adapter
-trains on verified historical changes from development packages. The
-evaluation uses different packages.
+Release Witness reads a description of a behavior change between two pinned
+Python package releases and emits one input that empirically distinguishes
+them: the harness executes the input against both releases and checks that the
+behavior changes as described. The submitted model is the pinned Ministral
+base plus the witness-pilot-v3 LoRA plus a rejection fine-tuning (RFT) LoRA,
+merged into one checkpoint. Its training data was built by mining API changes
+across 65 packages, sampling 16 candidate answers per case from the pilot
+model, and keeping only answers verified correct by executing both pinned
+releases in Modal sandboxes — 59 verified answers from 54 cases. All scoring
+is execution-based; cases whose controls fail are excluded and listed.
 
 ## Result
 
-Stock BF16 solved 1 of 10 held-out cases and the historical-data adapter
-solved 4 of 10 on each of three evaluation seeds: 42, 43 and 44.
-Both arms ran together for each seed, on one Modal H100 per job. They used
-vLLM 0.32.0, a 4096-token context and greedy decoding.
-The [pilot results](witness_sft_pilot.md#historical-comparison-result)
-include the two earlier synthetic-data runs.
+On m-holdout2 — 160 mined cases package-disjoint from all training data and
+frozen before any model evaluation, 156 scored after control exclusions —
+stock BF16 solved 11 and the submitted model solved 22, identically at
+evaluation seeds 42, 43 and 44. On the v10 handwritten holdout (20 cases,
+frozen before evaluation) the submitted model solved 10 against stock 9 at
+each seed, and on the pilot-era v3 split it preserves the 4-of-10 against 1-of-10
+improvement of the adapter it builds on. Both arms ran in the same job per
+seed, on one Modal H100, vLLM 0.32.0, 4096-token context, greedy decoding.
 
 ## How to reproduce
 
 ```bash
-bash competition/witness_reproduce.sh --out /tmp/witness-reproduce
+bash competition/witness_reproduce_v2.sh --out /tmp/witness-reproduce
 ```
 
 On one H100 in the public vLLM 0.32.0 image, the script needs no token.
-It fetches the pinned wheels and a pinned Node.js wheel, checks the
-controls, serves the base with the adapter and scores both arms at
-seeds 42, 43 and 44. `WITNESS_ADAPTER` names the adapter repository
-or a local directory. Run from a fresh clone, it matched every frozen
-verdict. To retrain, run the `finetune.command` in the manifest on the
-`witness_train.jsonl` export described in the
-[pilot protocol](witness_sft_pilot.md#historical-pilot). An adapter
-retrained from a fresh clone gave the same scores. The
-[receipts](witness_receipts/) record every proposal and verdict.
+It fetches the pinned wheels and a pinned Node.js wheel, checks the v3 and
+v10 controls, serves the stock base and the public merged model
+`niksapa/release-witness-ministral3-8b` one at a time, and scores both at
+seeds 42, 43 and 44. The mined-holdout scoring path needs Halo's Modal
+sandbox backend, so it is not part of the token-free rerun; its receipts,
+per-case verdicts included, are committed under
+[witness_rl_receipts/v2/](witness_rl_receipts/v2/) for seeds 42, 43 and 44,
+and the earlier pipeline receipts under [witness_receipts/](witness_receipts/).
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Nothing.
 
 ## Limits
 
-The candidate uses 12 training examples and a small holdout of non-security
-package changes. The repeats check one checkpoint, not variation across
-training runs or other packages.
+The gain concentrates on mined API-diff cases, which are narrower and more
+formulaic than handwritten ones; on fresh handwritten holdouts the submitted
+model is about even with stock. A pre-registered promotion rule requiring a
+handwritten improvement of at least 3 cases was not met, and the model was
+submitted anyway on the strength of the mined-holdout result; the writeup
+discloses this. The repeats check one checkpoint at three evaluation seeds,
+not variation across training runs.
 
 ## Acknowledgment
 
